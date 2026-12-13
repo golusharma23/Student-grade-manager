@@ -17,4 +17,7 @@ A full-stack academic record, batch folder, and grade analytics web application 
    npm install
    node server.js
 3. Open http://localhost:3000 in your browser.
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/82275623-46a7-45e3-b50b-ea1df6f08940" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/a539ce2d-f48e-49aa-bb88-5947c5e96db9" />
+
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f6cfb96c-51c1-473b-8937-e76f61169207" />
