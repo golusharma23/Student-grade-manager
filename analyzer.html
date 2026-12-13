@@ -1,0 +1,676 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade Analyser — Student Grade Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.15), transparent 38%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.11), transparent 42%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(155deg, rgba(20, 32, 58, 0.94) 0%, rgba(8, 13, 26, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+      backdrop-filter: blur(14px);
+    }
+    .subpanel {
+      background: #060a13;
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased">
+<script>(function(){if(!sessionStorage.getItem('sgm_adm_token')){location.replace('index.html');}})();</script>
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center">SG</span>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-white">Student Grade Manager</div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">Folder, Branch & Section Grade Intelligence</div>
+        </div>
+      </a>
+      <span id="anClock" class="text-xs font-mono text-slate-400 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">--:--:--</span>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-medium text-slate-400">
+        <a href="index.html" class="py-2.5 hover:text-white whitespace-nowrap">Dashboard</a>
+        <a href="analyzer.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">Grade Analyser</a>
+        <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap">Enroll Student</a>
+        <a href="calculator.html" class="py-2.5 hover:text-white whitespace-nowrap">SGPA / CGPA</a>
+        <a href="attendance.html" class="py-2.5 hover:text-white whitespace-nowrap">Attendance</a>
+        <a href="lookup.html" class="py-2.5 hover:text-white whitespace-nowrap">Roll Lookup</a>
+        <a href="audit.html" class="py-2.5 hover:text-white whitespace-nowrap">Audit Log</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="anBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono"></div>
+
+    <section class="panel rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">Admin Policy Control</div>
+          <h2 class="text-sm sm:text-base font-bold text-white mt-0.5">College Grading & Pass Threshold Rules</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Set custom cutoffs for grades and pass status; real records are evaluated and filtered live against these rules.</p>
+        </div>
+        <div class="flex items-center gap-2 font-mono text-xs">
+          <button type="button" onclick="applyGradingRules()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold">Apply Rules</button>
+          <button type="button" onclick="resetGradingRules()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Reset Default</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 font-mono text-xs">
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-emerald-400 uppercase">Pass Min</span>
+          <input id="rulePass" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-sky-400 uppercase">A+ Min</span>
+          <input id="ruleAp" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-sky-400 uppercase">A Min</span>
+          <input id="ruleA" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-slate-300 uppercase">B+ Min</span>
+          <input id="ruleBp" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-slate-300 uppercase">B Min</span>
+          <input id="ruleB" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-slate-300 uppercase">C Min</span>
+          <input id="ruleC" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+        <label class="subpanel rounded-lg p-2.5 space-y-1">
+          <span class="block text-[10px] text-amber-300 uppercase">D Min</span>
+          <input id="ruleD" type="number" min="0" max="100" class="w-full field rounded px-2 py-1 text-xs" />
+        </label>
+      </div>
+    </section>
+
+    <section class="panel rounded-xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Academic Performance Engine</span>
+            <span id="anScopeBadge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-sky-950/80 text-sky-300 border border-sky-700/70">Scope: Full Dataset (All Folders / Branches / Sections)</span>
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold text-white mt-1">Academic Grade & Performance Analyser</h1>
+          <p id="activeRuleSummary" class="text-xs font-mono text-slate-400 mt-0.5">Active rule: Pass >= 35 | A+ >= 90, A >= 80, B+ >= 70, B >= 60, C >= 50, D >= 35</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="resetScopeFilters()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700">Reset Filters</button>
+          <button type="button" onclick="loadAnalysisData()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Reload API</button>
+          <button type="button" onclick="exportAnalysisCsv()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Export Analysis CSV</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 font-mono text-xs">
+        <select id="anBatch" class="field rounded-lg px-3 py-2.5">
+          <option value="">All Folders / Batches</option>
+        </select>
+        <select id="anBranch" class="field rounded-lg px-3 py-2.5">
+          <option value="">All Branches / Depts</option>
+        </select>
+        <select id="anSection" class="field rounded-lg px-3 py-2.5">
+          <option value="">All Sections (Full Branch/Batch)</option>
+        </select>
+        <select id="anStatusFilter" class="field rounded-lg px-3 py-2.5">
+          <option value="ALL">All Statuses</option>
+          <option value="PASS">Pass Only</option>
+          <option value="BACKLOG">Backlog Only</option>
+        </select>
+        <select id="anGradeFilter" class="field rounded-lg px-3 py-2.5">
+          <option value="">All Grades</option>
+          <option value="A+">Grade A+</option>
+          <option value="A">Grade A</option>
+          <option value="B+">Grade B+</option>
+          <option value="B">Grade B</option>
+          <option value="C">Grade C</option>
+          <option value="D">Grade D</option>
+          <option value="F">Grade F</option>
+        </select>
+        <input id="anSubject" placeholder="Subject name..." class="field rounded-lg px-3 py-2.5" />
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 font-mono">
+        <div class="subpanel rounded-xl p-4">
+          <div class="text-[10px] text-slate-400 uppercase">Evaluated Entries</div>
+          <div id="kpiEntries" class="text-2xl font-bold text-white mt-1">0</div>
+        </div>
+        <div class="subpanel rounded-xl p-4">
+          <div class="text-[10px] text-slate-400 uppercase">Average Marks</div>
+          <div id="kpiAvgMarks" class="text-2xl font-bold text-sky-400 mt-1">0.0%</div>
+        </div>
+        <div class="subpanel rounded-xl p-4">
+          <div class="text-[10px] text-slate-400 uppercase">Pass Rate</div>
+          <div id="kpiPassRate" class="text-2xl font-bold text-emerald-400 mt-1">0.0%</div>
+        </div>
+        <div class="subpanel rounded-xl p-4">
+          <div class="text-[10px] text-slate-400 uppercase">Backlog Entries</div>
+          <div id="kpiBacklog" class="text-2xl font-bold text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="subpanel rounded-xl p-4 space-y-2.5 font-mono text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400">Grade Distribution (Click a grade bucket to filter real records)</span>
+          <span id="gradeTotalTag" class="text-[11px] text-sky-400">0 grades</span>
+        </div>
+        <div id="gradeBuckets" class="grid grid-cols-3 sm:grid-cols-7 gap-2"></div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 panel rounded-xl p-5 sm:p-6 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-sm font-bold text-white">Subject-Wise Breakdown</h2>
+          <span id="subCountTag" class="text-xs font-mono text-slate-400">0 subjects</span>
+        </div>
+        <div id="subjectBreakdown" class="space-y-2.5 text-xs font-mono max-h-[460px] overflow-y-auto"></div>
+      </section>
+
+      <section class="lg:col-span-5 panel rounded-xl p-5 sm:p-6 space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-sm font-bold text-white">Top Merit Standings (CGPA)</h2>
+          <span id="meritCountTag" class="text-xs font-mono text-emerald-400">0 ranked</span>
+        </div>
+        <div id="meritStandings" class="space-y-2 text-xs font-mono max-h-[460px] overflow-y-auto"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const RULES_STORAGE_KEY = 'sgm_grading_rules_v1';
+    const DEFAULT_RULES = { passMin: 35, apMin: 90, aMin: 80, bpMin: 70, bMin: 60, cMin: 50, dMin: 35 };
+
+    let gradingRules = loadGradingRules();
+    let rawStudents = [];
+    let latestRows = [];
+    let latestSubjects = [];
+    let latestMerit = [];
+
+    setInterval(() => {
+      const el = document.getElementById('anClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function loadGradingRules() {
+      try {
+        const raw = localStorage.getItem(RULES_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            passMin: Number.isFinite(Number(parsed.passMin)) ? Number(parsed.passMin) : DEFAULT_RULES.passMin,
+            apMin: Number.isFinite(Number(parsed.apMin)) ? Number(parsed.apMin) : DEFAULT_RULES.apMin,
+            aMin: Number.isFinite(Number(parsed.aMin)) ? Number(parsed.aMin) : DEFAULT_RULES.aMin,
+            bpMin: Number.isFinite(Number(parsed.bpMin)) ? Number(parsed.bpMin) : DEFAULT_RULES.bpMin,
+            bMin: Number.isFinite(Number(parsed.bMin)) ? Number(parsed.bMin) : DEFAULT_RULES.bMin,
+            cMin: Number.isFinite(Number(parsed.cMin)) ? Number(parsed.cMin) : DEFAULT_RULES.cMin,
+            dMin: Number.isFinite(Number(parsed.dMin)) ? Number(parsed.dMin) : DEFAULT_RULES.dMin
+          };
+        }
+      } catch {}
+      return { ...DEFAULT_RULES };
+    }
+
+    function syncRuleInputs() {
+      document.getElementById('rulePass').value = gradingRules.passMin;
+      document.getElementById('ruleAp').value = gradingRules.apMin;
+      document.getElementById('ruleA').value = gradingRules.aMin;
+      document.getElementById('ruleBp').value = gradingRules.bpMin;
+      document.getElementById('ruleB').value = gradingRules.bMin;
+      document.getElementById('ruleC').value = gradingRules.cMin;
+      document.getElementById('ruleD').value = gradingRules.dMin;
+      document.getElementById('activeRuleSummary').textContent =
+        'Active rule: Pass >= ' + gradingRules.passMin +
+        ' | A+ >= ' + gradingRules.apMin +
+        ', A >= ' + gradingRules.aMin +
+        ', B+ >= ' + gradingRules.bpMin +
+        ', B >= ' + gradingRules.bMin +
+        ', C >= ' + gradingRules.cMin +
+        ', D >= ' + gradingRules.dMin;
+    }
+
+    function applyGradingRules() {
+      const next = {
+        passMin: Number(document.getElementById('rulePass').value),
+        apMin: Number(document.getElementById('ruleAp').value),
+        aMin: Number(document.getElementById('ruleA').value),
+        bpMin: Number(document.getElementById('ruleBp').value),
+        bMin: Number(document.getElementById('ruleB').value),
+        cMin: Number(document.getElementById('ruleC').value),
+        dMin: Number(document.getElementById('ruleD').value)
+      };
+      if (Object.values(next).some((v) => Number.isNaN(v) || v < 0 || v > 100)) {
+        showAnBanner('All threshold values must be valid numbers between 0 and 100.', true);
+        return;
+      }
+      gradingRules = next;
+      try { localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify(gradingRules)); } catch {}
+      syncRuleInputs();
+      computeAndRenderAnalysis();
+      showAnBanner('Applied custom college grading rules to live records.');
+    }
+
+    function resetGradingRules() {
+      gradingRules = { ...DEFAULT_RULES };
+      try { localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify(gradingRules)); } catch {}
+      syncRuleInputs();
+      computeAndRenderAnalysis();
+      showAnBanner('Reset grading rules to default thresholds.');
+    }
+
+    function resetScopeFilters() {
+      document.getElementById('anBatch').value = '';
+      document.getElementById('anBranch').value = '';
+      document.getElementById('anSection').value = '';
+      document.getElementById('anStatusFilter').value = 'ALL';
+      document.getElementById('anGradeFilter').value = '';
+      document.getElementById('anSubject').value = '';
+      populateCascadingFilters();
+      computeAndRenderAnalysis();
+    }
+
+    function toggleGradeBucketFilter(gradeCode) {
+      const sel = document.getElementById('anGradeFilter');
+      sel.value = (sel.value === gradeCode) ? '' : gradeCode;
+      computeAndRenderAnalysis();
+    }
+
+    function deriveGrade(marks) {
+      const m = Number(marks);
+      if (Number.isNaN(m)) return '-';
+      if (m >= gradingRules.apMin) return 'A+';
+      if (m >= gradingRules.aMin) return 'A';
+      if (m >= gradingRules.bpMin) return 'B+';
+      if (m >= gradingRules.bMin) return 'B';
+      if (m >= gradingRules.cMin) return 'C';
+      if (m >= gradingRules.dMin) return 'D';
+      return 'F';
+    }
+
+    function showAnBanner(msg, isErr) {
+      const el = document.getElementById('anBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showAnBanner._t);
+      showAnBanner._t = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function normalizeStudentRecord(s) {
+      const subsRaw = Array.isArray(s.subjects) ? s.subjects : (Array.isArray(s.marks_list) ? s.marks_list : []);
+      const subjects = subsRaw.map((sub) => ({
+        subject_name: String(sub.subject_name || sub.name || sub.subject || 'General Subject').trim(),
+        marks: Number(sub.marks ?? sub.score ?? sub.obtained ?? sub.value),
+        semester: sub.semester || sub.sem || '',
+        credits: Number(sub.credits || 0)
+      })).filter((sub) => !Number.isNaN(sub.marks));
+
+      return {
+        roll_no: String(s.roll_no || s.rollNo || s.roll || '').trim(),
+        full_name: String(s.full_name || s.fullName || s.name || 'Unnamed').trim(),
+        batch_code: String(s.batch_code || s.batchCode || s.batch || s.year_folder || s.folder || '').trim(),
+        branch_code: String(s.branch_code || s.branchCode || s.branch || s.department || s.program || '').trim(),
+        section_name: String(s.section_name || s.sectionName || s.section || '').trim(),
+        cgpa: (s.cgpa !== null && s.cgpa !== undefined && s.cgpa !== '') ? Number(s.cgpa) : null,
+        subjects
+      };
+    }
+
+    function extractStudentsFromPayload(payload) {
+      if (!payload) return [];
+      if (Array.isArray(payload)) return payload;
+      const d = payload.data || payload;
+      if (Array.isArray(d.students) && d.students.length) return d.students;
+      if (Array.isArray(d.folders)) {
+        const merged = [];
+        for (const f of d.folders) {
+          const fBatch = f.batch_code || f.batch || f.folder || f.name || '';
+          const sts = Array.isArray(f.students) ? f.students : [];
+          for (const st of sts) {
+            merged.push({ ...st, batch_code: st.batch_code || st.batch || fBatch });
+          }
+        }
+        if (merged.length) return merged;
+      }
+      return Array.isArray(d.students) ? d.students : [];
+    }
+
+    function readFallbackLocalStudents() {
+      const keys = ['sgm_students_cache_v1', 'sgm_state_cache_v1', 'sgm_state', 'students'];
+      for (const k of keys) {
+        try {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const list = extractStudentsFromPayload(parsed);
+          if (list.length) return list.map(normalizeStudentRecord);
+        } catch {}
+      }
+      return [];
+    }
+
+    async function loadAnalysisData() {
+      const tok = sessionStorage.getItem('sgm_adm_token') || '';
+      const headers = { 'Content-Type': 'application/json' };
+      if (tok) headers.Authorization = 'Bearer ' + tok;
+
+      try {
+        const res = await fetch('/api/state', { headers });
+        const raw = await res.text();
+        const data = JSON.parse(raw);
+        if (!res.ok || !data.ok) throw new Error(data.message || ('HTTP ' + res.status));
+        const extracted = extractStudentsFromPayload(data).map(normalizeStudentRecord);
+        rawStudents = extracted;
+        try { localStorage.setItem('sgm_students_cache_v1', JSON.stringify(rawStudents)); } catch {}
+        populateCascadingFilters();
+        computeAndRenderAnalysis();
+        showAnBanner('Loaded ' + rawStudents.length + ' live student record(s) from database.');
+      } catch (err) {
+        const cached = readFallbackLocalStudents();
+        rawStudents = cached;
+        populateCascadingFilters();
+        computeAndRenderAnalysis();
+        if (cached.length) {
+          showAnBanner('API unavailable (' + err.message + ') - showing ' + cached.length + ' cached local record(s).', true);
+        } else {
+          showAnBanner('Live API notice: ' + err.message + ' (Sign in on Dashboard or sync students).', true);
+        }
+      }
+    }
+
+    function populateCascadingFilters() {
+      const batchSel = document.getElementById('anBatch');
+      const branchSel = document.getElementById('anBranch');
+      const secSel = document.getElementById('anSection');
+
+      const prevBatch = batchSel.value;
+      const prevBranch = branchSel.value;
+      const prevSec = secSel.value;
+
+      const batches = Array.from(new Set(rawStudents.map((s) => s.batch_code).filter(Boolean))).sort();
+      batchSel.innerHTML = '<option value="">All Folders / Batches</option>' + batches.map((b) => `<option value="${b}">${b}</option>`).join('');
+      if (batches.includes(prevBatch)) batchSel.value = prevBatch;
+      else batchSel.value = '';
+
+      const activeBatch = batchSel.value;
+      const byBatch = activeBatch ? rawStudents.filter((s) => s.batch_code === activeBatch) : rawStudents;
+      const branches = Array.from(new Set(byBatch.map((s) => s.branch_code).filter(Boolean))).sort();
+      branchSel.innerHTML = '<option value="">All Branches / Depts</option>' + branches.map((b) => `<option value="${b}">${b}</option>`).join('');
+      if (branches.includes(prevBranch)) branchSel.value = prevBranch;
+      else branchSel.value = '';
+
+      const activeBranch = branchSel.value;
+      const byBranch = activeBranch ? byBatch.filter((s) => s.branch_code === activeBranch) : byBatch;
+      const sections = Array.from(new Set(byBranch.map((s) => s.section_name).filter(Boolean))).sort();
+      secSel.innerHTML = '<option value="">All Sections (Full Cohort)</option>' + sections.map((sc) => `<option value="${sc}">Sec ${sc}</option>`).join('');
+      if (sections.includes(prevSec)) secSel.value = prevSec;
+      else secSel.value = '';
+    }
+
+    function updateScopeBadge(batchFilter, branchFilter, secFilter) {
+      const badge = document.getElementById('anScopeBadge');
+      if (!badge) return;
+      const parts = [];
+      if (batchFilter) parts.push('Folder/Batch: ' + batchFilter);
+      else parts.push('All Folders');
+      if (branchFilter) parts.push('Branch: ' + branchFilter);
+      else parts.push('All Branches');
+      if (secFilter) parts.push('Sec ' + secFilter);
+      else parts.push('All Sections');
+      badge.textContent = 'Scope: ' + parts.join(' • ');
+    }
+
+    function computeAndRenderAnalysis() {
+      const batchFilter = document.getElementById('anBatch').value;
+      const branchFilter = document.getElementById('anBranch').value;
+      const secFilter = document.getElementById('anSection').value;
+      const statusFilter = document.getElementById('anStatusFilter').value;
+      const gradeFilter = document.getElementById('anGradeFilter').value;
+      const subQuery = document.getElementById('anSubject').value.trim().toLowerCase();
+
+      updateScopeBadge(batchFilter, branchFilter, secFilter);
+
+      const filteredStudents = rawStudents.filter((st) => {
+        if (batchFilter && st.batch_code !== batchFilter) return false;
+        if (branchFilter && st.branch_code !== branchFilter) return false;
+        if (secFilter && st.section_name !== secFilter) return false;
+        return true;
+      });
+
+      const entries = [];
+      const subjectMap = new Map();
+      const gradeOrder = ['A+', 'A', 'B+', 'B', 'C', 'D', 'F'];
+      const gradeCounts = { 'A+': 0, 'A': 0, 'B+': 0, 'B': 0, 'C': 0, 'D': 0, 'F': 0 };
+
+      for (const st of filteredStudents) {
+        for (const sub of st.subjects) {
+          if (subQuery && !sub.subject_name.toLowerCase().includes(subQuery)) continue;
+          const marks = sub.marks;
+          const grade = deriveGrade(marks);
+          const passed = marks >= gradingRules.passMin;
+
+          if (statusFilter === 'PASS' && !passed) continue;
+          if (statusFilter === 'BACKLOG' && passed) continue;
+          if (gradeFilter && grade !== gradeFilter) continue;
+
+          if (Object.prototype.hasOwnProperty.call(gradeCounts, grade)) {
+            gradeCounts[grade] += 1;
+          }
+
+          entries.push({
+            roll_no: st.roll_no,
+            full_name: st.full_name,
+            batch_code: st.batch_code,
+            branch_code: st.branch_code,
+            section_name: st.section_name,
+            subject_name: sub.subject_name,
+            marks,
+            grade,
+            passed
+          });
+
+          if (!subjectMap.has(sub.subject_name)) {
+            subjectMap.set(sub.subject_name, { subject_name: sub.subject_name, count: 0, sum: 0, passed: 0, max: marks, min: marks });
+          }
+          const agg = subjectMap.get(sub.subject_name);
+          agg.count += 1;
+          agg.sum += marks;
+          if (passed) agg.passed += 1;
+          if (marks > agg.max) agg.max = marks;
+          if (marks < agg.min) agg.min = marks;
+        }
+      }
+
+      latestRows = entries;
+      const totalEntries = entries.length;
+      const passCount = entries.filter((e) => e.passed).length;
+      const backlogCount = totalEntries - passCount;
+      const avgMarks = totalEntries > 0 ? (entries.reduce((acc, e) => acc + e.marks, 0) / totalEntries) : 0;
+      const passRate = totalEntries > 0 ? ((passCount / totalEntries) * 100) : 0;
+
+      document.getElementById('kpiEntries').textContent = String(totalEntries);
+      document.getElementById('kpiAvgMarks').textContent = avgMarks.toFixed(1) + '%';
+      document.getElementById('kpiPassRate').textContent = passRate.toFixed(1) + '%';
+      document.getElementById('kpiBacklog').textContent = String(backlogCount);
+      document.getElementById('gradeTotalTag').textContent = totalEntries + ' grades';
+
+      document.getElementById('gradeBuckets').innerHTML = gradeOrder.map((g) => {
+        const cnt = gradeCounts[g] || 0;
+        const pct = totalEntries > 0 ? ((cnt / totalEntries) * 100).toFixed(0) : '0';
+        const isActive = gradeFilter === g;
+        const baseTone = g === 'F' ? 'text-rose-400 border-rose-900/70' : (g === 'A+' || g === 'A') ? 'text-emerald-400 border-emerald-900/70' : 'text-sky-300 border-slate-800';
+        const activeRing = isActive ? 'ring-2 ring-sky-400 bg-sky-950/50' : 'bg-[#090f1d] hover:border-slate-600';
+        return `
+          <button type="button" onclick="toggleGradeBucketFilter('${g}')" class="rounded-lg p-2.5 border ${baseTone} ${activeRing} text-center transition">
+            <div class="text-xs font-bold">${g}</div>
+            <div class="text-base font-bold text-white mt-0.5">${cnt}</div>
+            <div class="text-[10px] text-slate-400">${pct}%</div>
+          </button>
+        `;
+      }).join('');
+
+      latestSubjects = Array.from(subjectMap.values())
+        .map((s) => ({
+          ...s,
+          avg: s.count > 0 ? (s.sum / s.count) : 0,
+          passPct: s.count > 0 ? ((s.passed / s.count) * 100) : 0
+        }))
+        .sort((a, b) => b.avg - a.avg);
+
+      document.getElementById('subCountTag').textContent = latestSubjects.length + ' subjects';
+      const subBox = document.getElementById('subjectBreakdown');
+      if (!latestSubjects.length) {
+        subBox.innerHTML = '<div class="subpanel rounded-lg p-4 text-slate-400">No subject records match current scope, filters, or grading rules.</div>';
+      } else {
+        subBox.innerHTML = latestSubjects.map((s) => {
+          const barW = Math.min(100, Math.max(0, s.avg)).toFixed(1);
+          const lowPass = s.passPct < 75;
+          return `
+            <div class="subpanel rounded-lg p-3.5 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-white font-bold">${s.subject_name}</div>
+                  <div class="text-[11px] text-slate-400">${s.count} entries • Min ${s.min} / Max ${s.max}</div>
+                </div>
+                <div class="text-right">
+                  <div class="text-sky-400 font-bold">Avg ${s.avg.toFixed(1)}%</div>
+                  <div class="text-[11px] ${lowPass ? 'text-rose-400' : 'text-emerald-400'}">Pass ${s.passPct.toFixed(1)}%</div>
+                </div>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+                <div class="h-full ${lowPass ? 'bg-amber-400' : 'bg-gradient-to-r from-sky-500 to-emerald-400'}" style="width:${barW}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      latestMerit = filteredStudents
+        .filter((s) => s.cgpa !== null && !Number.isNaN(s.cgpa))
+        .map((s) => ({
+          roll_no: s.roll_no || '-',
+          full_name: s.full_name || 'Unnamed',
+          batch_code: s.batch_code || '',
+          branch_code: s.branch_code || '',
+          section_name: s.section_name || '',
+          cgpa: s.cgpa
+        }))
+        .sort((a, b) => b.cgpa - a.cgpa);
+
+      document.getElementById('meritCountTag').textContent = latestMerit.length + ' ranked';
+      const meritBox = document.getElementById('meritStandings');
+      if (!latestMerit.length) {
+        meritBox.innerHTML = '<div class="subpanel rounded-lg p-4 text-slate-400">No CGPA records available for current scope.</div>';
+      } else {
+        meritBox.innerHTML = latestMerit.slice(0, 20).map((m, idx) => `
+          <div class="subpanel rounded-lg p-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="h-6 w-6 rounded bg-slate-800 text-sky-300 font-bold flex items-center justify-center text-[11px]">#${idx + 1}</span>
+              <div>
+                <div class="text-white font-semibold">${m.full_name}</div>
+                <div class="text-[11px] text-slate-400">${m.roll_no} • ${m.batch_code} ${m.branch_code}${m.section_name ? ' / Sec ' + m.section_name : ''}</div>
+              </div>
+            </div>
+            <div class="text-emerald-400 font-bold text-sm">${m.cgpa.toFixed(2)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function exportAnalysisCsv() {
+      if (!latestRows.length) {
+        showAnBanner('No evaluated subject entries available to export.', true);
+        return;
+      }
+      const headers = ['Roll No', 'Student Name', 'Batch', 'Branch', 'Section', 'Subject', 'Marks', 'Grade', 'Status'];
+      const lines = [headers].concat(
+        latestRows.map((r) => [
+          r.roll_no,
+          r.full_name,
+          r.batch_code,
+          r.branch_code,
+          r.section_name,
+          r.subject_name,
+          r.marks,
+          r.grade,
+          r.passed ? 'PASS' : 'BACKLOG'
+        ])
+      );
+      const csv = lines.map((row) => row.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join('\n'));
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'grade-analysis-report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showAnBanner('Exported ' + latestRows.length + ' scoped entries to CSV.');
+    }
+
+    document.getElementById('anBatch').addEventListener('change', () => {
+      document.getElementById('anBranch').value = '';
+      document.getElementById('anSection').value = '';
+      populateCascadingFilters();
+      computeAndRenderAnalysis();
+    });
+    document.getElementById('anBranch').addEventListener('change', () => {
+      document.getElementById('anSection').value = '';
+      populateCascadingFilters();
+      computeAndRenderAnalysis();
+    });
+    document.getElementById('anSection').addEventListener('change', computeAndRenderAnalysis);
+    document.getElementById('anStatusFilter').addEventListener('change', computeAndRenderAnalysis);
+    document.getElementById('anGradeFilter').addEventListener('change', computeAndRenderAnalysis);
+    document.getElementById('anSubject').addEventListener('input', computeAndRenderAnalysis);
+
+    syncRuleInputs();
+    loadAnalysisData();
+  </script>
+</body>
+</html>
+
+

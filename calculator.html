@@ -1,0 +1,290 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SGPA / CGPA Calculator — Student Grade Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 8%, rgba(168, 85, 247, 0.10), transparent 40%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(160deg, rgba(20, 32, 58, 0.94) 0%, rgba(9, 15, 30, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.20);
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+    }
+    .subpanel {
+      background: #060a13;
+      border: 1px solid rgba(30, 41, 59, 0.95);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased">
+<script>(function(){if(!sessionStorage.getItem('sgm_adm_token')){location.replace('index.html');}})();</script>
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center">SG</span>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-white">Student Grade Manager</div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">10-Point SGPA, Cumulative CGPA & Target Planner</div>
+        </div>
+      </a>
+      <span id="calcClock" class="text-xs font-mono text-slate-400 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">--:--:--</span>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-medium text-slate-400">
+        <a href="index.html" class="py-2.5 hover:text-white whitespace-nowrap">Dashboard</a>
+        <a href="analyzer.html" class="py-2.5 hover:text-white whitespace-nowrap">Grade Analyser</a>
+        <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap">Enroll Student</a>
+        <a href="calculator.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">SGPA / CGPA</a>
+        <a href="attendance.html" class="py-2.5 hover:text-white whitespace-nowrap">Attendance</a>
+        <a href="audit.html" class="py-2.5 hover:text-white whitespace-nowrap">Audit Log</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="calcBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 panel rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-white">Semester SGPA Builder</h1>
+            <p class="text-xs text-slate-400">Add subjects for any semester or year with credits and marks (0–100) to compute weighted SGPA.</p>
+          </div>
+          <button type="button" onclick="loadDefault7thSem()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Clear Courses</button>
+        </div>
+
+        <form id="courseForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="cName" required placeholder="Subject / Course name" class="sm:col-span-6 field rounded-lg px-3 py-2 text-xs" />
+          <input id="cCredits" type="number" step="0.5" min="0.5" max="10" value="4" required class="sm:col-span-3 field rounded-lg px-3 py-2 text-xs font-mono" />
+          <input id="cMarks" type="number" min="0" max="100" value="86" required class="sm:col-span-3 field rounded-lg px-3 py-2 text-xs font-mono" />
+          <button class="sm:col-span-12 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">+ Add Course</button>
+        </form>
+
+        <div id="courseRows" class="space-y-2 text-xs font-mono"></div>
+      </section>
+
+      <aside class="lg:col-span-5 panel rounded-xl p-5 sm:p-6 space-y-4">
+        <h2 class="text-sm font-bold text-white border-b border-slate-800 pb-3">Cumulative CGPA & Target Planner</h2>
+
+        <div class="grid grid-cols-2 gap-3 font-mono">
+          <div class="subpanel rounded-xl p-3.5">
+            <div class="text-[10px] text-slate-400 uppercase">Current SGPA</div>
+            <div id="outSgpa" class="text-2xl font-bold text-emerald-400 mt-1">0.00</div>
+          </div>
+          <div class="subpanel rounded-xl p-3.5">
+            <div class="text-[10px] text-slate-400 uppercase">Projected CGPA</div>
+            <div id="outCgpa" class="text-2xl font-bold text-sky-400 mt-1">0.00</div>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-xs font-mono">
+          <div>
+            <label class="block text-slate-300 mb-1">Previous Earned Credits</label>
+            <input id="prevCredits" type="number" min="0" step="1" value="120" class="w-full field rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Previous CGPA</label>
+            <input id="prevCgpa" type="number" min="0" max="10" step="0.01" value="8.20" class="w-full field rounded-lg px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Target Overall CGPA</label>
+            <input id="targetCgpa" type="number" min="0" max="10" step="0.01" value="8.50" class="w-full field rounded-lg px-3 py-2" />
+          </div>
+        </div>
+
+        <div id="targetAdvice" class="subpanel rounded-xl p-3.5 text-xs font-mono text-amber-300">
+          Enter target CGPA to see required SGPA for this semester.
+        </div>
+
+        <button type="button" onclick="exportCalcJson()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-semibold transition">Export Calculation JSON</button>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    let courses = [
+      { name: 'Cloud Computing & Virtualization', credits: 4, marks: 88 },
+      { name: 'Compiler Design', credits: 4, marks: 82 },
+      { name: 'Information Security', credits: 3, marks: 91 },
+      { name: 'Minor Project / Capstone', credits: 4, marks: 90 }
+    ];
+
+    setInterval(() => {
+      const el = document.getElementById('calcClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function showCalcBanner(msg, isErr) {
+      const el = document.getElementById('calcBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showCalcBanner._t);
+      showCalcBanner._t = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function gradePoint(marks) {
+      const m = Number(marks) || 0;
+      if (m >= 90) return 10;
+      if (m >= 80) return 9;
+      if (m >= 70) return 8;
+      if (m >= 60) return 7;
+      if (m >= 50) return 6;
+      if (m >= 35) return 5;
+      return 0;
+    }
+
+    function gradeLetter(marks) {
+      const m = Number(marks) || 0;
+      if (m >= 90) return 'A+';
+      if (m >= 80) return 'A';
+      if (m >= 70) return 'B+';
+      if (m >= 60) return 'B';
+      if (m >= 50) return 'C';
+      if (m >= 35) return 'D';
+      return 'F';
+    }
+
+    function loadDefault7thSem() { courses = []; renderCalculator(); showCalcBanner("Cleared course list."); }
+
+    function removeCourse(index) {
+      courses.splice(index, 1);
+      renderCalculator();
+    }
+
+    function renderCalculator() {
+      const rowsEl = document.getElementById('courseRows');
+      let semCredits = 0;
+      let semPoints = 0;
+
+      for (const c of courses) {
+        const cr = Number(c.credits) || 0;
+        semCredits += cr;
+        semPoints += gradePoint(c.marks) * cr;
+      }
+
+      const sgpa = semCredits > 0 ? (semPoints / semCredits) : 0;
+      const prevCr = Math.max(0, Number(document.getElementById('prevCredits').value) || 0);
+      const prevCg = Math.min(10, Math.max(0, Number(document.getElementById('prevCgpa').value) || 0));
+      const targetCg = Math.min(10, Math.max(0, Number(document.getElementById('targetCgpa').value) || 0));
+
+      const totalCreditsAll = prevCr + semCredits;
+      const cumCgpa = totalCreditsAll > 0
+        ? ((prevCr * prevCg) + (semCredits * sgpa)) / totalCreditsAll
+        : sgpa;
+
+      document.getElementById('outSgpa').textContent = sgpa.toFixed(2);
+      document.getElementById('outCgpa').textContent = cumCgpa.toFixed(2);
+
+      const adviceEl = document.getElementById('targetAdvice');
+      if (semCredits > 0 && totalCreditsAll > 0) {
+        const reqSgpa = ((targetCg * totalCreditsAll) - (prevCr * prevCg)) / semCredits;
+        if (reqSgpa <= 0) {
+          adviceEl.textContent = 'Target CGPA (' + targetCg.toFixed(2) + ') is already surpassed with current credits!';
+        } else if (reqSgpa > 10) {
+          adviceEl.textContent = 'Required SGPA (' + reqSgpa.toFixed(2) + ') exceeds 10.00 scale—adjust target or previous credits.';
+        } else {
+          adviceEl.textContent = 'To achieve ' + targetCg.toFixed(2) + ' CGPA, you need ' + reqSgpa.toFixed(2) + ' SGPA across ' + semCredits + ' current credits.';
+        }
+      } else {
+        adviceEl.textContent = 'Add courses with credits to compute required target SGPA.';
+      }
+
+      rowsEl.innerHTML = courses.length
+        ? courses.map((c, idx) => `
+            <div class="subpanel rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-white font-semibold">${c.name}</div>
+                <div class="text-[11px] text-slate-400">${c.credits} Credits • GP ${gradePoint(c.marks)}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-emerald-400 font-bold">${c.marks}/100 (${gradeLetter(c.marks)})</span>
+                <button type="button" onclick="removeCourse(${idx})" class="text-rose-400 hover:text-rose-300">Remove</button>
+              </div>
+            </div>
+          `).join('')
+        : '<div class="subpanel rounded-lg p-3.5 text-slate-400">No courses added yet.</div>';
+    }
+
+    function exportCalcJson() {
+      const payload = {
+        generatedAt: new Date().toISOString(),
+        sgpa: document.getElementById('outSgpa').textContent,
+        projectedCgpa: document.getElementById('outCgpa').textContent,
+        prevCredits: Number(document.getElementById('prevCredits').value) || 0,
+        prevCgpa: Number(document.getElementById('prevCgpa').value) || 0,
+        targetCgpa: Number(document.getElementById('targetCgpa').value) || 0,
+        courses
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sgpa-cgpa-calculation.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showCalcBanner('Calculation JSON exported.');
+    }
+
+    document.getElementById('courseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('cName').value.trim();
+      const credits = Number(document.getElementById('cCredits').value) || 3;
+      const marks = Math.min(100, Math.max(0, Number(document.getElementById('cMarks').value) || 0));
+      if (!name) return;
+      courses.push({ name, credits, marks });
+      document.getElementById('cName').value = '';
+      renderCalculator();
+    });
+
+    document.getElementById('prevCredits').addEventListener('input', renderCalculator);
+    document.getElementById('prevCgpa').addEventListener('input', renderCalculator);
+    document.getElementById('targetCgpa').addEventListener('input', renderCalculator);
+
+    renderCalculator();
+  </script>
+</body>
+</html>
+
+
+
+

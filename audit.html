@@ -1,0 +1,355 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit & Activity Log — Student Grade Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 10%, rgba(16, 185, 129, 0.11), transparent 42%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(155deg, rgba(20, 32, 58, 0.94) 0%, rgba(8, 13, 26, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+    }
+    .subpanel {
+      background: #060a13;
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased">
+<script>(function(){if(!sessionStorage.getItem('sgm_adm_token')){location.replace('index.html');}})();</script>
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center">SG</span>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-white">Student Grade Manager</div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">Activity Trail, Data Integrity & Record Audit</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2.5">
+        <span id="roleTag" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">Viewer</span>
+        <button id="signOutBtn" class="hidden text-xs font-medium px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Sign Out</button>
+      </div>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-medium text-slate-400">
+        <a href="index.html" class="py-2.5 hover:text-white whitespace-nowrap">Dashboard</a>
+        <a href="analyzer.html" class="py-2.5 hover:text-white whitespace-nowrap">Grade Analyser</a>
+        <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap">Enroll Student</a>
+        <a href="calculator.html" class="py-2.5 hover:text-white whitespace-nowrap">SGPA / CGPA</a>
+        <a href="attendance.html" class="py-2.5 hover:text-white whitespace-nowrap">Attendance</a>
+        <a href="lookup.html" class="py-2.5 hover:text-white whitespace-nowrap">Roll Lookup</a>
+        <a href="audit.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">Audit Log</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="msgBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono"></div>
+
+    <section class="panel rounded-xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">System & Record Intelligence</div>
+          <h1 class="text-lg sm:text-xl font-bold text-white mt-0.5">Audit & Activity Log</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Tracks admin actions and audits live dashboard student/marks records for completeness.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportAuditJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-mono font-semibold text-white">Export JSON</button>
+          <button type="button" onclick="loadLogs()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono font-semibold text-sky-300 border border-slate-700">Refresh</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+        <div class="subpanel rounded-xl p-3.5">
+          <div class="text-[10px] text-slate-400 uppercase">Total Audit Events</div>
+          <div id="audTotalEvents" class="text-xl font-bold text-sky-400 mt-1">0</div>
+        </div>
+        <div class="subpanel rounded-xl p-3.5">
+          <div class="text-[10px] text-slate-400 uppercase">Audited Students</div>
+          <div id="audTotalStudents" class="text-xl font-bold text-white mt-1">0</div>
+        </div>
+        <div class="subpanel rounded-xl p-3.5">
+          <div class="text-[10px] text-slate-400 uppercase">Ungraded Profiles</div>
+          <div id="audUngraded" class="text-xl font-bold text-amber-300 mt-1">0</div>
+        </div>
+        <div class="subpanel rounded-xl p-3.5">
+          <div class="text-[10px] text-slate-400 uppercase">Flagged Issues</div>
+          <div id="audIssuesCount" class="text-xl font-bold text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <input id="audSearch" placeholder="Filter action, details, or actor..." class="flex-1 min-w-[200px] field rounded-lg px-3 py-2" />
+            <select id="audTypeFilter" class="field rounded-lg px-3 py-2">
+              <option value="">All Actions</option>
+            </select>
+          </div>
+          <div id="logsWrap" class="space-y-2 text-xs font-mono max-h-[440px] overflow-y-auto"></div>
+        </div>
+
+        <aside class="lg:col-span-5 subpanel rounded-xl p-4 space-y-3 font-mono text-xs">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h2 class="text-sm font-bold text-white font-sans">Dashboard Data Audit</h2>
+            <span class="text-[11px] text-slate-400">Live /api/state</span>
+          </div>
+          <div id="dataHealthList" class="space-y-2 max-h-[400px] overflow-y-auto text-slate-300">
+            Sign in as Admin to inspect live database records.
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let allLogs = [];
+    let allStudents = [];
+    let auditIssues = [];
+
+    function showMsg(text, isErr) {
+      const el = document.getElementById('msgBanner');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showMsg._t);
+      showMsg._t = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function getTok() {
+      return sessionStorage.getItem('sgm_adm_token') || '';
+    }
+
+    function syncHeaderRole() {
+      const ok = Boolean(getTok());
+      const tag = document.getElementById('roleTag');
+      const btn = document.getElementById('signOutBtn');
+      if (tag) {
+        tag.textContent = ok ? 'Admin' : 'Viewer';
+        tag.className = ok
+          ? 'text-xs font-mono px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700'
+          : 'text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700';
+      }
+      if (btn) {
+        btn.classList.toggle('hidden', !ok);
+        btn.onclick = () => {
+          sessionStorage.removeItem('sgm_adm_token');
+          location.href = 'index.html';
+        };
+      }
+    }
+
+    async function fetchJson(url, needAuth) {
+      const headers = { 'Content-Type': 'application/json' };
+      if (needAuth && getTok()) headers.Authorization = 'Bearer ' + getTok();
+      const res = await fetch(url, { headers });
+      const raw = await res.text();
+      let data;
+      try { data = JSON.parse(raw); } catch { throw new Error('Invalid server response.'); }
+      if (!res.ok || !data.ok) throw new Error(data.message || ('Error ' + res.status));
+      return data;
+    }
+
+    function populateActionFilter() {
+      const sel = document.getElementById('audTypeFilter');
+      if (!sel) return;
+      const prev = sel.value;
+      const types = Array.from(new Set(allLogs.map((l) => l.action_type).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">All Actions</option>' + types.map((t) => `<option value="${t}">${t}</option>`).join('');
+      if (types.includes(prev)) sel.value = prev;
+    }
+
+    function runDashboardDataAudit(students) {
+      auditIssues = [];
+      let ungradedCount = 0;
+
+      for (const st of students) {
+        const subs = st.subjects || [];
+        const hasCgpa = st.cgpa !== null && st.cgpa !== undefined && st.cgpa !== '';
+        if (!subs.length && !hasCgpa) {
+          ungradedCount += 1;
+          auditIssues.push({
+            roll: st.roll_no || 'UNKNOWN',
+            name: st.full_name || 'Unnamed',
+            type: 'UNGRADED',
+            msg: 'No subjects or CGPA recorded yet.'
+          });
+        }
+        if (!st.branch_code || !String(st.branch_code).trim()) {
+          auditIssues.push({
+            roll: st.roll_no || 'UNKNOWN',
+            name: st.full_name || 'Unnamed',
+            type: 'MISSING_BRANCH',
+            msg: 'Branch / program code is empty.'
+          });
+        }
+        for (const sub of subs) {
+          const m = Number(sub.marks);
+          if (Number.isNaN(m) || m < 0 || m > 100) {
+            auditIssues.push({
+              roll: st.roll_no || 'UNKNOWN',
+              name: st.full_name || 'Unnamed',
+              type: 'INVALID_MARKS',
+              msg: `Out-of-range marks (${sub.marks}) in ${sub.subject_name || 'subject'}.`
+            });
+          }
+        }
+      }
+
+      document.getElementById('audTotalStudents').textContent = String(students.length);
+      document.getElementById('audUngraded').textContent = String(ungradedCount);
+      document.getElementById('audIssuesCount').textContent = String(auditIssues.length);
+
+      const healthBox = document.getElementById('dataHealthList');
+      if (!students.length) {
+        healthBox.innerHTML = '<div class="rounded-lg p-3 bg-slate-900/70 border border-slate-800 text-slate-400">No student records found in database.</div>';
+        return;
+      }
+
+      if (!auditIssues.length) {
+        healthBox.innerHTML = '<div class="rounded-lg p-3 bg-emerald-950/50 border border-emerald-800 text-emerald-300">All ' + students.length + ' student records passed integrity checks cleanly.</div>';
+        return;
+      }
+
+      healthBox.innerHTML = auditIssues.map((iss) => `
+        <div class="rounded-lg p-3 bg-slate-900/80 border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-rose-400 font-bold">[${iss.type}]</span>
+            <span class="text-sky-400">${iss.roll}</span>
+          </div>
+          <div class="text-white font-semibold">${iss.name}</div>
+          <div class="text-[11px] text-slate-400">${iss.msg}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderLogs() {
+      const box = document.getElementById('logsWrap');
+      if (!getTok()) {
+        box.innerHTML = '<div class="subpanel rounded-lg p-4 text-slate-300">Admin sign-in is required to view audit logs. Sign in on <a href="index.html" class="text-sky-400 underline">Dashboard</a>.</div>';
+        return;
+      }
+
+      const q = (document.getElementById('audSearch')?.value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('audTypeFilter')?.value || '';
+
+      const filtered = allLogs.filter((l) => {
+        if (typeFilter && l.action_type !== typeFilter) return false;
+        if (!q) return true;
+        return (
+          String(l.action_type || '').toLowerCase().includes(q) ||
+          String(l.details || '').toLowerCase().includes(q) ||
+          String(l.actor || '').toLowerCase().includes(q)
+        );
+      });
+
+      box.innerHTML = filtered.length
+        ? filtered.map((l) => `
+            <div class="subpanel rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-sky-400 font-bold">[${l.action_type || 'EVENT'}]</span>
+                <span class="text-slate-200 ml-1.5">${l.details || ''}</span>
+              </div>
+              <span class="text-slate-400 shrink-0">${l.actor || 'Admin'}</span>
+            </div>
+          `).join('')
+        : '<div class="subpanel rounded-lg p-3.5 text-slate-400">No matching audit entries found.</div>';
+    }
+
+    function exportAuditJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        totalEvents: allLogs.length,
+        totalStudents: allStudents.length,
+        issuesCount: auditIssues.length,
+        logs: allLogs,
+        dataAuditIssues: auditIssues
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'audit-report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showMsg('Audit report exported as JSON.');
+    }
+
+    async function loadLogs() {
+      syncHeaderRole();
+      const box = document.getElementById('logsWrap');
+      const healthBox = document.getElementById('dataHealthList');
+      if (!getTok()) {
+        document.getElementById('audTotalEvents').textContent = '0';
+        document.getElementById('audTotalStudents').textContent = '0';
+        document.getElementById('audUngraded').textContent = '0';
+        document.getElementById('audIssuesCount').textContent = '0';
+        box.innerHTML = '<div class="subpanel rounded-lg p-4 text-slate-300">Admin sign-in is required to view audit logs. Sign in on <a href="index.html" class="text-sky-400 underline">Dashboard</a>.</div>';
+        healthBox.innerHTML = 'Sign in as Admin on <a href="index.html" class="text-sky-400 underline">Dashboard</a> to inspect live database records.';
+        return;
+      }
+
+      try {
+        const res = await fetchJson('/api/state', true);
+        const stateData = res.data || {};
+        allLogs = stateData.auditLogs || [];
+        allStudents = stateData.students || [];
+        document.getElementById('audTotalEvents').textContent = String(allLogs.length);
+        populateActionFilter();
+        renderLogs();
+        runDashboardDataAudit(allStudents);
+      } catch (err) {
+        showMsg(err.message, true);
+      }
+    }
+
+    document.getElementById('audSearch')?.addEventListener('input', renderLogs);
+    document.getElementById('audTypeFilter')?.addEventListener('change', renderLogs);
+
+    syncHeaderRole();
+    loadLogs();
+  </script>
+</body>
+</html>
+
+

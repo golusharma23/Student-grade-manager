@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roll & Student Lookup — Student Grade Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.15), transparent 38%),
+        radial-gradient(circle at 86% 10%, rgba(16, 185, 129, 0.11), transparent 42%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(155deg, rgba(20, 32, 58, 0.94) 0%, rgba(8, 13, 26, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+    }
+    .subpanel {
+      background: #060a13;
+      border: 1px solid rgba(51, 65, 85, 0.72);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased">
+<script>(function(){if(!sessionStorage.getItem('sgm_adm_token')){location.replace('index.html');}})();</script>
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center">SG</span>
+        <div>
+          <div class="text-sm sm:text-base font-bold text-white">Student Grade Manager</div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">Live Roll No Lookup, Transcript & Subject Ledger</div>
+        </div>
+      </a>
+      <span id="lkClock" class="text-xs font-mono text-slate-400 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">--:--:--</span>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-medium text-slate-400">
+        <a href="index.html" class="py-2.5 hover:text-white whitespace-nowrap">Dashboard</a>
+        <a href="analyzer.html" class="py-2.5 hover:text-white whitespace-nowrap">Grade Analyser</a>
+        <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap">Enroll Student</a>
+        <a href="calculator.html" class="py-2.5 hover:text-white whitespace-nowrap">SGPA / CGPA</a>
+        <a href="attendance.html" class="py-2.5 hover:text-white whitespace-nowrap">Attendance</a>
+        <a href="lookup.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">Roll Lookup</a>
+        <a href="audit.html" class="py-2.5 hover:text-white whitespace-nowrap">Audit Log</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="lkBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono"></div>
+
+    <section class="panel rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Live Record Search</div>
+          <h1 class="text-lg sm:text-xl font-bold text-white mt-0.5">Student Roll Number & Name Lookup</h1>
+          <p class="text-xs text-slate-400 mt-0.5">Queries real `/api/state` student records synced with the main dashboard.</p>
+        </div>
+        <button type="button" onclick="fetchLookupRecords()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Sync Live DB</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 font-mono text-xs">
+        <input id="lkQuery" placeholder="Enter Roll No (e.g. 0905CS231045) or Student Name..." class="sm:col-span-8 field rounded-lg px-3.5 py-2.5" />
+        <select id="lkBranch" class="sm:col-span-4 field rounded-lg px-3 py-2.5">
+          <option value="">All Branches</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-5 panel rounded-xl p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <h2 class="text-sm font-bold text-white">Matching Students</h2>
+          <span id="lkMatchCount" class="text-xs font-mono text-sky-400">0</span>
+        </div>
+        <div id="lkResults" class="space-y-2 text-xs font-mono max-h-[460px] overflow-y-auto"></div>
+      </section>
+
+      <section class="lg:col-span-7 panel rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-sm font-bold text-white">Academic Transcript Card</h2>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportSelectedTranscriptJson()" class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Export JSON</button>
+            <button type="button" onclick="window.print()" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Print</button>
+          </div>
+        </div>
+        <div id="lkDetailCard" class="text-xs font-mono text-slate-400">
+          Select a student from the matching list to inspect subjects, credits, marks, and CGPA.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let allStudents = [];
+    let selectedId = null;
+    let currentActiveStudent = null;
+
+    setInterval(() => {
+      const el = document.getElementById('lkClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function applyInitialQueryFromUrl() {
+      const params = new URLSearchParams(location.search);
+      const qParam = params.get('roll') || params.get('q') || (location.hash.startsWith('#roll=') ? decodeURIComponent(location.hash.slice(6)) : '');
+      if (qParam) {
+        const inp = document.getElementById('lkQuery');
+        if (inp) inp.value = qParam.trim();
+      }
+    }
+
+    function showLkBanner(msg, isErr) {
+      const el = document.getElementById('lkBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showLkBanner._t);
+      showLkBanner._t = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    async function fetchLookupRecords() {
+      const tok = sessionStorage.getItem('sgm_adm_token') || '';
+      const headers = { 'Content-Type': 'application/json' };
+      if (tok) headers.Authorization = 'Bearer ' + tok;
+      try {
+        const res = await fetch('/api/state', { headers });
+        const raw = await res.text();
+        const data = JSON.parse(raw);
+        if (!res.ok || !data.ok) throw new Error(data.message || ('HTTP ' + res.status));
+        allStudents = (data.data && data.data.students) || [];
+        populateBranchFilter();
+        renderLookup();
+        showLkBanner('Loaded ' + allStudents.length + ' live student record(s) from database.');
+      } catch (err) {
+        allStudents = [];
+        populateBranchFilter();
+        renderLookup();
+        showLkBanner('Live database fetch notice: ' + err.message, true);
+      }
+    }
+
+    function populateBranchFilter() {
+      const sel = document.getElementById('lkBranch');
+      const prev = sel.value;
+      const branches = Array.from(new Set(allStudents.map((s) => s.branch_code).filter(Boolean))).sort();
+      sel.innerHTML = '<option value="">All Branches</option>' + branches.map((b) => `<option value="${b}">${b}</option>`).join('');
+      if (branches.includes(prev)) sel.value = prev;
+    }
+
+    function selectLookupStudent(id) {
+      selectedId = id;
+      renderLookup();
+    }
+
+    function exportSelectedTranscriptJson() {
+      if (!currentActiveStudent) {
+        showLkBanner('No student selected to export.', true);
+        return;
+      }
+      const blob = new Blob([JSON.stringify(currentActiveStudent, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (currentActiveStudent.roll_no || 'student') + '-transcript.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showLkBanner('Exported transcript JSON for ' + (currentActiveStudent.roll_no || 'student') + '.');
+    }
+
+    function renderTranscript(st) {
+      currentActiveStudent = st || null;
+      const box = document.getElementById('lkDetailCard');
+      if (!st) {
+        box.innerHTML = '<div class="subpanel rounded-lg p-4 text-slate-400">No matching student selected.</div>';
+        return;
+      }
+      const subs = st.subjects || [];
+      const cgpa = (st.cgpa !== null && st.cgpa !== undefined) ? Number(st.cgpa).toFixed(2) : '-';
+      box.innerHTML = `
+        <div class="space-y-4 text-slate-200">
+          <div class="subpanel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-base font-bold text-white">${st.full_name}</div>
+              <div class="text-xs text-sky-400 font-bold mt-0.5">${st.roll_no}</div>
+              <div class="text-[11px] text-slate-400 mt-1">Batch ${st.batch_code || '-'} • ${st.branch_code || '-'} / Sec ${st.section_name || '-'}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-400">CGPA</div>
+              <div class="text-2xl font-bold text-emerald-400">${cgpa}</div>
+              <div class="text-[11px] text-slate-300">Grade: ${st.overall_grade || '-'}</div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400">Subject Marks (${subs.length})</div>
+            ${subs.length
+              ? subs.map((s) => `
+                  <div class="subpanel rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-white font-semibold">${s.subject_name}</div>
+                      <div class="text-[11px] text-slate-400">Sem ${s.semester || '-'} • ${s.credits || 0} Credits</div>
+                    </div>
+                    <div class="font-bold text-sky-300">${s.marks}/100 (${s.grade || '-'})</div>
+                  </div>
+                `).join('')
+              : '<div class="subpanel rounded-lg p-3.5 text-slate-400">No subject marks recorded for this student.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLookup() {
+      const q = document.getElementById('lkQuery').value.trim().toLowerCase();
+      const br = document.getElementById('lkBranch').value;
+      const matches = allStudents.filter((s) => {
+        if (br && s.branch_code !== br) return false;
+        if (!q) return true;
+        return String(s.roll_no || '').toLowerCase().includes(q) || String(s.full_name || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('lkMatchCount').textContent = String(matches.length);
+      const listEl = document.getElementById('lkResults');
+
+      if (!matches.length) {
+        listEl.innerHTML = '<div class="subpanel rounded-lg p-3.5 text-slate-400">No students match the search criteria.</div>';
+        renderTranscript(null);
+        return;
+      }
+
+      const active = matches.find((s) => String(s.id) === String(selectedId)) || matches[0];
+      selectedId = active.id;
+
+      listEl.innerHTML = matches.map((s) => {
+        const isSel = String(s.id) === String(selectedId);
+        return `
+          <button type="button" onclick="selectLookupStudent(${s.id})" class="w-full text-left rounded-lg p-3 border transition ${isSel ? 'bg-sky-950/40 border-sky-500' : 'subpanel hover:border-slate-600'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sky-400 font-bold">${s.roll_no}</span>
+              <span class="text-emerald-400 font-bold">CGPA ${(s.cgpa !== null && s.cgpa !== undefined) ? Number(s.cgpa).toFixed(2) : '-'}</span>
+            </div>
+            <div class="text-white font-semibold mt-0.5">${s.full_name}</div>
+            <div class="text-[11px] text-slate-400">${s.batch_code || ''} • ${s.branch_code || ''} / Sec ${s.section_name || ''}</div>
+          </button>
+        `;
+      }).join('');
+
+      renderTranscript(active);
+    }
+
+    document.getElementById('lkQuery').addEventListener('input', renderLookup);
+    document.getElementById('lkBranch').addEventListener('change', renderLookup);
+
+    applyInitialQueryFromUrl();
+    fetchLookupRecords();
+  </script>
+</body>
+</html>
+
+

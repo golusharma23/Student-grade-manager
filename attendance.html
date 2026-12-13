@@ -1,0 +1,378 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Hub — Student Grade Manager</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #050811;
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.16), transparent 38%),
+        radial-gradient(circle at 86% 10%, rgba(16, 185, 129, 0.12), transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.09), transparent 50%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(155deg, rgba(20, 32, 58, 0.94) 0%, rgba(8, 13, 26, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      box-shadow: 0 24px 52px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+      backdrop-filter: blur(14px);
+    }
+    .subpanel {
+      background: linear-gradient(180deg, rgba(11, 18, 34, 0.94) 0%, rgba(6, 10, 19, 0.98) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.72);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .subpanel:hover {
+      border-color: rgba(56, 189, 248, 0.48);
+      transform: translateY(-1px);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+    }
+    .field:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+<script>(function(){if(!sessionStorage.getItem('sgm_adm_token')){location.replace('index.html');}})();</script>
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-md shadow-sky-950/70 group-hover:scale-105 transition">SG</span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-bold text-white">Student Grade Manager</span>
+            <span class="hidden md:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Attendance Studio</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">Attendance Eligibility, Leave Buffer & Subject Ledger</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2.5">
+        <span id="attClock" class="hidden md:inline-block text-xs font-mono text-slate-400 px-2.5 py-1 rounded bg-slate-900 border border-slate-800">--:--:--</span>
+        <span id="roleTag" class="text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700">Viewer</span>
+        <button id="signOutBtn" class="hidden text-xs font-medium px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Sign Out</button>
+      </div>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-6 overflow-x-auto text-xs font-medium text-slate-400">
+        <a href="index.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Dashboard</a>
+        <a href="analyzer.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Grade Analyser</a>
+        <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Enroll Student</a>
+        <a href="calculator.html" class="py-2.5 hover:text-white whitespace-nowrap transition">SGPA / CGPA</a>
+        <a href="attendance.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">Attendance</a>
+        <a href="audit.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Audit Log</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="msgBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-7 panel rounded-xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Eligibility & Recovery Simulator</div>
+            <h1 class="text-lg sm:text-xl font-bold text-white mt-0.5">Attendance Calculator</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Check attendance percentage, safe bunks/leaves, and required classes for target criteria.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="applyPreset(75)" class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">75% Rule</button>
+            <button type="button" onclick="applyPreset(80)" class="text-xs font-mono px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">80% Rule</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Attended Classes</label>
+            <input id="doneInp" type="number" min="0" value="42" class="w-full field rounded-lg px-3.5 py-2 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Total Classes</label>
+            <input id="totInp" type="number" min="1" value="50" class="w-full field rounded-lg px-3.5 py-2 text-sm font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1.5">Target %</label>
+            <input id="tgtInp" type="number" min="1" max="99" value="75" class="w-full field rounded-lg px-3.5 py-2 text-sm font-mono" />
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="statusBadge" class="px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">SAFE STANDING</span>
+            <span id="barCaption" class="text-slate-400">Target threshold: 75%</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
+            <div id="attBar" class="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300" style="width: 84%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono">
+          <div class="subpanel rounded-xl p-4">
+            <div class="text-[11px] text-slate-400 uppercase">Attendance %</div>
+            <div id="resPct" class="text-2xl font-bold text-emerald-400 mt-1">84.00%</div>
+          </div>
+          <div class="subpanel rounded-xl p-4">
+            <div class="text-[11px] text-slate-400 uppercase">Safe Leaves / Can Skip</div>
+            <div id="resSkip" class="text-2xl font-bold text-sky-400 mt-1">6</div>
+          </div>
+          <div class="subpanel rounded-xl p-4">
+            <div class="text-[11px] text-slate-400 uppercase">Need To Attend</div>
+            <div id="resNeed" class="text-2xl font-bold text-amber-300 mt-1">0</div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-5 panel rounded-xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Subject Attendance Ledger</h2>
+            <p class="text-[11px] font-mono text-slate-400">Track courses across any semester or batch</p>
+          </div>
+          <button type="button" onclick="exportAttCsv()" class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">Export CSV</button>
+        </div>
+
+        <form id="subAttForm" class="grid grid-cols-12 gap-2">
+          <input id="subAttName" required placeholder="Subject (e.g. Cloud Computing)" class="col-span-6 field rounded-lg px-3 py-1.5 text-xs" />
+          <input id="subAttDone" type="number" min="0" value="24" required class="col-span-3 field rounded-lg px-3 py-1.5 text-xs font-mono" />
+          <input id="subAttTot" type="number" min="1" value="28" required class="col-span-3 field rounded-lg px-3 py-1.5 text-xs font-mono" />
+          <button class="col-span-12 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">+ Add Subject Record</button>
+        </form>
+
+        <div id="subAttRows" class="space-y-2 max-h-72 overflow-y-auto text-xs font-mono"></div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const ATT_STORAGE_KEY = 'sgm_attendance_records_v1';
+    let subjectRecords = loadSavedAttendance();
+
+    function loadSavedAttendance() {
+      try {
+        const raw = localStorage.getItem(ATT_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function persistAttendance() {
+      try {
+        localStorage.setItem(ATT_STORAGE_KEY, JSON.stringify(subjectRecords));
+      } catch {}
+    }
+
+    async function syncSubjectsFromBackend() {
+      const tok = sessionStorage.getItem('sgm_adm_token') || '';
+      if (!tok) return;
+      try {
+        const res = await fetch('/api/state', { headers: { Authorization: 'Bearer ' + tok } });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !data.data) return;
+        const students = data.data.students || [];
+        const existingNames = new Set(subjectRecords.map((r) => String(r.subject || '').toLowerCase()));
+        let added = 0;
+        for (const st of students) {
+          for (const sub of (st.subjects || [])) {
+            const name = String(sub.subject_name || '').trim();
+            if (name && !existingNames.has(name.toLowerCase())) {
+              existingNames.add(name.toLowerCase());
+              subjectRecords.push({ subject: name, done: 0, total: 1 });
+              added += 1;
+            }
+          }
+        }
+        if (added > 0) {
+          persistAttendance();
+          renderSubjectLedger();
+          showMsg('Synced ' + added + ' subject(s) from database.');
+        }
+      } catch {}
+    }
+
+    setInterval(() => {
+      const el = document.getElementById('attClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function showMsg(text, isErr) {
+      const el = document.getElementById('msgBanner');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-mono bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showMsg._t);
+      showMsg._t = setTimeout(() => el.classList.add('hidden'), 4000);
+    }
+
+    function getTok() { return sessionStorage.getItem('sgm_adm_token') || ''; }
+
+    function syncHeaderRole() {
+      const ok = Boolean(getTok());
+      const tag = document.getElementById('roleTag');
+      const btn = document.getElementById('signOutBtn');
+      tag.textContent = ok ? 'Admin' : 'Viewer';
+      tag.className = ok
+        ? 'text-xs font-mono px-2.5 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-700'
+        : 'text-xs font-mono px-2.5 py-1 rounded bg-slate-800 text-slate-300 border border-slate-700';
+      btn.classList.toggle('hidden', !ok);
+      btn.onclick = () => { sessionStorage.removeItem('sgm_adm_token'); location.href = 'index.html'; };
+    }
+
+    function applyPreset(val) {
+      document.getElementById('tgtInp').value = String(val);
+      calcAtt();
+      showMsg('Target threshold updated to ' + val + '%.');
+    }
+
+    function calcAtt() {
+      const doneInp = document.getElementById('doneInp');
+      const totInp = document.getElementById('totInp');
+      const tgtInp = document.getElementById('tgtInp');
+
+      const d = Math.max(0, Number(doneInp.value) || 0);
+      const t = Math.max(1, Number(totInp.value) || 1);
+      const g = Math.min(99, Math.max(1, Number(tgtInp.value) || 75));
+      const pct = (d / t) * 100;
+      const p = g / 100;
+
+      const skip = Math.max(0, Math.floor((d - p * t) / p));
+      const need = pct >= g ? 0 : Math.max(0, Math.ceil((p * t - d) / (1 - p)));
+
+      document.getElementById('resPct').textContent = pct.toFixed(2) + '%';
+      document.getElementById('resSkip').textContent = String(skip);
+      document.getElementById('resNeed').textContent = String(need);
+      document.getElementById('barCaption').textContent = 'Target threshold: ' + g + '%';
+
+      const bar = document.getElementById('attBar');
+      const badge = document.getElementById('statusBadge');
+      const clampedWidth = Math.min(100, Math.max(0, pct));
+      bar.style.width = clampedWidth.toFixed(1) + '%';
+
+      if (pct >= g) {
+        bar.className = 'h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-300';
+        badge.textContent = 'SAFE STANDING';
+        badge.className = 'px-2.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700';
+      } else if (pct >= g - 5) {
+        bar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-300';
+        badge.textContent = 'WATCHLIST';
+        badge.className = 'px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-700';
+      } else {
+        bar.className = 'h-full bg-gradient-to-r from-rose-600 to-pink-400 transition-all duration-300';
+        badge.textContent = 'SHORTAGE ALERT';
+        badge.className = 'px-2.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700';
+      }
+    }
+
+    function renderSubjectLedger() {
+      const box = document.getElementById('subAttRows');
+      if (!box) return;
+      if (!subjectRecords.length) {
+        box.innerHTML = '<div class="subpanel rounded-lg p-3 text-slate-400">No subjects added yet.</div>';
+        return;
+      }
+      box.innerHTML = subjectRecords.map((item, idx) => {
+        const pct = item.total > 0 ? ((item.done / item.total) * 100).toFixed(1) : '0.0';
+        const isLow = Number(pct) < 75;
+        return `
+          <div class="subpanel rounded-lg p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-white font-semibold">${item.subject}</div>
+              <div class="text-[11px] text-slate-400">${item.done} / ${item.total} classes</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="${isLow ? 'text-rose-400' : 'text-emerald-400'} font-bold">${pct}%</span>
+              <button type="button" onclick="removeSubjectRecord(${idx})" class="text-slate-400 hover:text-rose-400">x</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeSubjectRecord(idx) {
+      subjectRecords.splice(idx, 1);
+      persistAttendance();
+      renderSubjectLedger();
+    }
+
+    function exportAttCsv() {
+      const headers = ['Subject', 'Attended', 'Total Classes', 'Percentage'];
+      const rows = [headers].concat(
+        subjectRecords.map((r) => [
+          r.subject,
+          r.done,
+          r.total,
+          r.total > 0 ? ((r.done / r.total) * 100).toFixed(2) + '%' : '0.00%'
+        ])
+      );
+      const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'attendance-ledger.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showMsg('Attendance CSV exported.');
+    }
+
+    document.getElementById('subAttForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subject = document.getElementById('subAttName').value.trim();
+      const done = Math.max(0, Number(document.getElementById('subAttDone').value) || 0);
+      const total = Math.max(1, Number(document.getElementById('subAttTot').value) || 1);
+      if (!subject) return;
+      subjectRecords.push({ subject, done, total });
+      persistAttendance();
+      document.getElementById('subAttName').value = '';
+      renderSubjectLedger();
+      showMsg('Added attendance record for ' + subject + '.');
+    });
+
+    ['doneInp', 'totInp', 'tgtInp'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', calcAtt);
+    });
+
+    syncHeaderRole();
+    calcAtt();
+    renderSubjectLedger();
+    syncSubjectsFromBackend();
+  </script>
+</body>
+</html>
+
+
+
+
+

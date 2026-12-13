@@ -1,0 +1,909 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Grade Manager — 7th Sem Academic Intelligence & Grade Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #050811;
+      --bg-card: #0b1222;
+      --bg-sub: #060a13;
+      --line-soft: rgba(51, 65, 85, 0.72);
+      --line-strong: rgba(71, 85, 105, 0.9);
+      --accent-primary: #38bdf8;
+      --accent-success: #34d399;
+      --accent-warn: #fbbf24;
+      --accent-danger: #fb7185;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 6%, rgba(52, 211, 153, 0.10), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(99, 102, 241, 0.09), transparent 48%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .panel {
+      background: linear-gradient(160deg, rgba(20, 32, 58, 0.94) 0%, rgba(9, 15, 30, 0.98) 100%);
+      border: 1px solid rgba(125, 211, 252, 0.20);
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(226, 232, 240, 0.08);
+      backdrop-filter: blur(14px);
+    }
+    .subpanel {
+      background: linear-gradient(180deg, rgba(12, 20, 38, 0.9) 0%, rgba(6, 10, 20, 0.95) 100%);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .subpanel:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px -14px rgba(56, 189, 248, 0.35);
+    }
+    .field {
+      background: rgba(5, 9, 18, 0.96);
+      border: 1px solid #26354d;
+      color: #f8fafc;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    .scroll-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scroll-thin::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.45);
+    }
+    .scroll-thin::-webkit-scrollbar-thumb {
+      background: rgba(71, 85, 105, 0.8);
+      border-radius: 999px;
+    }
+    @media print {
+      header, nav, #loggedOutGate, #createFolderInline, #searchBox, #sectionFilter, #quickMarkForm, #simulatorSection, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .panel, .subpanel {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #0f172a !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <header class="sticky top-0 z-30 bg-[#070b16]/92 backdrop-blur-md border-b border-slate-800/90">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <span class="h-9 w-9 rounded-lg bg-gradient-to-br from-sky-500 via-cyan-500 to-indigo-600 text-white font-mono text-xs font-bold flex items-center justify-center shadow-md shadow-sky-950/70 group-hover:scale-105 transition">
+          SG
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">Student Grade Manager</span>
+            <span class="hidden md:inline-block text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">College Admission Record</span>
+          </div>
+          <div class="text-[11px] font-mono text-slate-400 hidden sm:block">Academic Examination, Folder & Analytics Suite</div>
+        </div>
+      </a>
+      <div class="flex items-center gap-2.5">
+        <span id="liveClock" class="hidden md:inline-block text-[11px] font-mono text-slate-400 px-2.5 py-1 rounded-md bg-slate-900/90 border border-slate-800">--:--:--</span>
+        <span id="roleBadge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800/90 text-slate-300 border border-slate-700">Locked</span>
+        <button id="logoutBtn" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Sign Out</button>
+      </div>
+    </div>
+    <nav class="border-t border-slate-800/80 bg-[#060911]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 overflow-x-auto scroll-thin text-xs font-medium text-slate-400">
+        <div class="flex items-center gap-6">
+          <a href="index.html" class="py-2.5 text-white border-b-2 border-sky-400 whitespace-nowrap">Dashboard</a>
+          <a href="analyzer.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Grade Analyser</a>
+          <a href="enroll.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Enroll Student</a>
+          <a href="calculator.html" class="py-2.5 hover:text-white whitespace-nowrap transition">SGPA / CGPA</a>
+          <a href="attendance.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Attendance</a>
+          <a href="audit.html" class="py-2.5 hover:text-white whitespace-nowrap transition">Audit Log</a>
+        </div>
+        <div class="hidden lg:flex items-center gap-2 text-[11px] font-mono text-slate-500 py-2">
+          <span>Press</span>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">/</kbd>
+          <span>to search</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div id="statusBanner" class="hidden px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3">
+      <span id="statusBannerText"></span>
+      <button type="button" onclick="hideBanner()" class="text-xs font-mono opacity-75 hover:opacity-100">Close</button>
+    </div>
+
+    <section id="loggedOutGate" class="max-w-md mx-auto mt-8 panel rounded-xl p-6 sm:p-7 space-y-5">
+      <div class="space-y-1.5 border-b border-slate-800 pb-4">
+        <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Protected Academic Console</div>
+        <h1 class="text-xl font-bold text-white">Admin Sign In</h1>
+        <p class="text-xs text-slate-400 leading-relaxed">Authenticate with administrator credentials to unlock year folders, student directories, analytics, and academic profiles.</p>
+      </div>
+      <form id="loginCard" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Username</label>
+          <input name="username" required placeholder="admin" class="w-full field rounded-lg px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+          <input name="password" type="password" required placeholder="••••••••••••" class="w-full field rounded-lg px-3.5 py-2.5 text-sm" />
+        </div>
+        <button class="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition shadow-lg shadow-sky-950/50">Unlock Academic Dashboard</button>
+      </form>
+    </section>
+
+    <div id="adminDashboard" class="hidden space-y-6">
+      <div class="no-print panel rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="px-2.5 py-1 rounded bg-sky-950/70 text-sky-300 border border-sky-800/70">7TH SEM EDITION</span>
+          <span id="activeFolderChip" class="px-2.5 py-1 rounded bg-slate-900 text-slate-300 border border-slate-800">Folder: --</span>
+          <span id="dataModeChip" class="px-2.5 py-1 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-800/70">API Ready</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="refreshDashboard()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Sync DB</button>
+          <button type="button" onclick="loadSamplePreview()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/35 transition">Load Sample Data</button>
+          <button type="button" onclick="exportStudentsCsv()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-sky-950/70 hover:bg-sky-900/70 text-sky-300 border border-sky-800 transition">Export CSV</button>
+          <button type="button" onclick="exportSnapshotJson()" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-800 transition">Export JSON</button>
+          <a href="enroll.html" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold transition">+ Enroll Student</a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">Year Folders</div>
+          <div id="statYears" class="text-2xl sm:text-3xl font-bold text-white mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Batch / admission buckets</div>
+        </div>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">Enrolled Students</div>
+          <div id="statStudents" class="text-2xl sm:text-3xl font-bold text-emerald-400 mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Active student records</div>
+        </div>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">Branch / Sections</div>
+          <div id="statSheets" class="text-2xl sm:text-3xl font-bold text-sky-400 mt-1.5">0</div>
+          <div class="text-[11px] text-slate-500 mt-1">Class sheets mapped</div>
+        </div>
+        <div class="panel rounded-xl p-4 sm:p-5">
+          <div class="text-[11px] text-slate-400 uppercase tracking-wider">Mean CGPA</div>
+          <div id="statAvgCgpa" class="text-2xl sm:text-3xl font-bold text-amber-300 mt-1.5">0.00</div>
+          <div class="text-[11px] text-slate-500 mt-1">10-point grading scale</div>
+        </div>
+      </div>
+
+      <section class="panel rounded-xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-mono uppercase tracking-wider text-slate-300">Branch & Standing Overview</h2>
+          <span id="standingSummary" class="text-xs font-mono text-slate-400">Graded: 0</span>
+        </div>
+        <div id="branchChips" class="flex flex-wrap gap-2 text-xs font-mono">
+          <span class="text-slate-500">No branch data yet.</span>
+        </div>
+        <div id="standingBars" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs font-mono"></div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-6">
+          <section class="panel rounded-xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/90 pb-3.5">
+              <div>
+                <h1 class="text-base sm:text-lg font-bold text-white">Year Folders</h1>
+                <p class="text-xs text-slate-400">Select a year or batch folder to inspect enrolled students.</p>
+              </div>
+              <input id="searchBox" placeholder="Search roll no or name..." class="field rounded-lg px-3.5 py-2 text-xs sm:w-56 font-mono" />
+            </div>
+
+            <form id="createFolderInline" class="flex flex-col sm:flex-row gap-2.5">
+              <input name="batch_code" required placeholder="New folder name (e.g. 2023 or 2023-27)" class="flex-1 field rounded-lg px-3.5 py-2 text-xs font-mono" />
+              <button class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold whitespace-nowrap transition">+ Create Folder</button>
+            </form>
+
+            <div id="yearFolderGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+          </section>
+
+          <section class="panel rounded-xl p-5 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/90 pb-3.5">
+              <div>
+                <h2 id="yearHeading" class="text-base font-bold text-white">Students in Year</h2>
+                <p id="yearCountLabel" class="text-xs text-slate-400 font-mono mt-0.5">0 students in view</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="sectionFilter" class="field rounded-lg px-3 py-2 text-xs font-mono">
+                  <option value="">All Branch / Sections</option>
+                </select>
+                <select id="sortFilter" class="field rounded-lg px-3 py-2 text-xs font-mono">
+                  <option value="roll">Sort: Roll No</option>
+                  <option value="cgpa_desc">Sort: CGPA High-Low</option>
+                  <option value="name_asc">Sort: Name A-Z</option>
+                </select>
+              </div>
+            </div>
+            <div id="studentRows" class="space-y-2.5 max-h-[520px] overflow-y-auto scroll-thin pr-1"></div>
+          </section>
+        </div>
+
+        <aside class="lg:col-span-5 space-y-6">
+          <section id="studentProfileCard" class="panel rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800/90 pb-3">
+              <h2 class="text-sm font-bold text-white">Student Academic Profile</h2>
+              <div class="flex items-center gap-2">
+                <span id="profRollBadge" class="text-xs font-mono text-sky-400">Select student</span>
+                <a href="lookup.html" class="no-print text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Roll Lookup</a>
+              </div>
+            </div>
+            <div id="studentProfileBody" class="text-xs text-slate-400">
+              Click any student from the list to view full details, branch/section, subjects, marks, and CGPA.
+            </div>
+          </section>
+
+          <section id="simulatorSection" class="panel rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-800/90 pb-3">
+              <div>
+                <h2 class="text-sm font-bold text-white">Live Grade & SGPA Simulator</h2>
+                <p class="text-[11px] font-mono text-slate-400">10-point credit-weighted evaluation</p>
+              </div>
+              <button type="button" onclick="resetSimulator()" class="text-[11px] font-mono px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700">Reset</button>
+            </div>
+            <form id="simForm" class="grid grid-cols-12 gap-2">
+              <input id="simSubject" required placeholder="Subject title" class="col-span-6 field rounded-lg px-2.5 py-1.5 text-xs" />
+              <input id="simCredits" type="number" step="0.5" min="0.5" max="10" value="4" required class="col-span-3 field rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+              <input id="simMarks" type="number" min="0" max="100" value="85" required class="col-span-3 field rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+              <button class="col-span-12 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">+ Add Subject to Simulation</button>
+            </form>
+            <div id="simRows" class="space-y-1.5 max-h-44 overflow-y-auto scroll-thin text-xs font-mono"></div>
+            <div class="subpanel rounded-lg p-3 flex items-center justify-between font-mono">
+              <div>
+                <div class="text-[10px] text-slate-400 uppercase">Simulated SGPA</div>
+                <div id="simSgpaVal" class="text-lg font-bold text-emerald-400">0.00</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] text-slate-400 uppercase">Total Credits</div>
+                <div id="simCreditsVal" class="text-lg font-bold text-sky-400">0</div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-[#060911] py-3.5 text-center text-[11px] font-mono text-slate-500">
+    Student Grade Manager • Academic Examination & Record System
+  </footer>
+
+  <script>
+    let studentsList = [];
+    let batchesList = [];
+    let selectedYear = '';
+    let selectedStudentId = null;
+    let simItems = [
+      { subject: 'Cloud Computing', credits: 4, marks: 88 },
+      { subject: 'Distributed Systems', credits: 4, marks: 82 }
+    ];
+
+    setInterval(() => {
+      const el = document.getElementById('liveClock');
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }, 1000);
+
+    function hideBanner() {
+      const el = document.getElementById('statusBanner');
+      if (el) el.classList.add('hidden');
+    }
+
+    function showBanner(msg, isErr) {
+      const el = document.getElementById('statusBanner');
+      const txt = document.getElementById('statusBannerText');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.className = isErr
+        ? 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-rose-950/75 border-rose-800 text-rose-200'
+        : 'px-4 py-2.5 rounded-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 bg-emerald-950/75 border-emerald-800 text-emerald-200';
+      el.classList.remove('hidden');
+      clearTimeout(showBanner._t);
+      showBanner._t = setTimeout(() => el.classList.add('hidden'), 4800);
+    }
+
+    function getToken() { return sessionStorage.getItem('sgm_adm_token') || ''; }
+
+    function setToken(t) {
+      if (t) sessionStorage.setItem('sgm_adm_token', t);
+      else sessionStorage.removeItem('sgm_adm_token');
+      applyAccessView();
+    }
+
+    function clearDashboardDom() {
+      studentsList = [];
+      batchesList = [];
+      selectedYear = '';
+      selectedStudentId = null;
+      document.getElementById('yearFolderGrid').innerHTML = '';
+      document.getElementById('studentRows').innerHTML = '';
+      document.getElementById('studentProfileBody').innerHTML = '';
+      document.getElementById('branchChips').innerHTML = '<span class="text-slate-500">Locked</span>';
+      document.getElementById('standingBars').innerHTML = '';
+    }
+
+    function applyAccessView() {
+      const ok = Boolean(getToken());
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = ok ? 'Admin' : 'Locked';
+      badge.className = ok
+        ? 'text-xs font-mono px-2.5 py-1 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-700'
+        : 'text-xs font-mono px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700';
+      document.getElementById('logoutBtn').classList.toggle('hidden', !ok);
+      document.getElementById('loggedOutGate').classList.toggle('hidden', ok);
+      document.getElementById('adminDashboard').classList.toggle('hidden', !ok);
+
+      if (!ok) clearDashboardDom();
+      else loadDashboard();
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      setToken('');
+      showBanner('Signed out.');
+    });
+
+    async function callEndpoint(url, opts, needAuth) {
+      const o = opts || {};
+      const headers = Object.assign({ 'Content-Type': 'application/json' }, o.headers || {});
+      if (needAuth) headers.Authorization = 'Bearer ' + getToken();
+      const res = await fetch(url, Object.assign({}, o, { headers: headers }));
+      const rawText = await res.text();
+      let data;
+      try { data = JSON.parse(rawText); }
+      catch { throw new Error('Server returned non-JSON response. Please restart backend server.'); }
+      if (!res.ok || !data.ok) throw new Error(data.message || ('Request failed (' + res.status + ')'));
+      return data;
+    }
+
+    function marksToGradePoint(marks) {
+      const m = Number(marks) || 0;
+      if (m >= 90) return 10;
+      if (m >= 80) return 9;
+      if (m >= 70) return 8;
+      if (m >= 60) return 7;
+      if (m >= 50) return 6;
+      if (m >= 35) return 5;
+      return 0;
+    }
+
+    function marksToGradeLabel(marks) {
+      const m = Number(marks) || 0;
+      if (m >= 90) return 'A+';
+      if (m >= 80) return 'A';
+      if (m >= 70) return 'B+';
+      if (m >= 60) return 'B';
+      if (m >= 50) return 'C';
+      if (m >= 35) return 'D';
+      return 'F';
+    }
+
+    function renderSimulator() {
+      const listEl = document.getElementById('simRows');
+      const sgpaEl = document.getElementById('simSgpaVal');
+      const crEl = document.getElementById('simCreditsVal');
+      if (!listEl || !sgpaEl || !crEl) return;
+
+      let totalCr = 0;
+      let weightedPts = 0;
+      for (const item of simItems) {
+        const cr = Number(item.credits) || 0;
+        totalCr += cr;
+        weightedPts += marksToGradePoint(item.marks) * cr;
+      }
+
+      sgpaEl.textContent = totalCr > 0 ? (weightedPts / totalCr).toFixed(2) : '0.00';
+      crEl.textContent = String(totalCr);
+
+      if (!simItems.length) {
+        listEl.innerHTML = '<div class="text-slate-500 py-1.5">Add subjects above to simulate SGPA.</div>';
+        return;
+      }
+
+      listEl.innerHTML = simItems.map((item, idx) => `
+        <div class="subpanel rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+          <div class="truncate">
+            <span class="text-white font-semibold">${item.subject}</span>
+            <span class="text-slate-400 ml-1.5">(${item.credits} cr)</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-emerald-400 font-bold">${item.marks}/100 (${marksToGradeLabel(item.marks)})</span>
+            <button type="button" onclick="removeSimItem(${idx})" class="text-rose-400 hover:text-rose-300">x</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function removeSimItem(idx) {
+      simItems.splice(idx, 1);
+      renderSimulator();
+    }
+
+    function resetSimulator() {
+      simItems = [];
+      renderSimulator();
+      showBanner('Simulator cleared.');
+    }
+
+    function exportStudentsCsv() {
+      const headers = ['Roll No', 'Full Name', 'Year Folder', 'Branch', 'Section', 'CGPA', 'Overall Grade', 'Subjects'];
+      const lines = [headers].concat(
+        studentsList.map((s) => [
+          s.roll_no || '',
+          s.full_name || '',
+          s.batch_code || '',
+          s.branch_code || '',
+          s.section_name || '',
+          s.cgpa !== null && s.cgpa !== undefined ? Number(s.cgpa).toFixed(2) : '',
+          s.overall_grade || '',
+          (s.subjects || []).length
+        ])
+      );
+      const csv = lines.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student-grade-register.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showBanner('CSV exported.');
+    }
+
+    function exportSnapshotJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        selectedYear: selectedYear,
+        batches: batchesList,
+        students: studentsList
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'student-grade-manager-snapshot.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showBanner('JSON snapshot exported.');
+    }
+
+    function renderProfile(st) {
+      const body = document.getElementById('studentProfileBody');
+      const badge = document.getElementById('profRollBadge');
+      if (!st) {
+        badge.textContent = 'Select student';
+        body.innerHTML = 'Click any student from the list to view full details, branch/section, subjects, marks, and CGPA.';
+        return;
+      }
+
+      badge.textContent = st.roll_no;
+      const subs = st.subjects || [];
+      const cgpaDisp = (st.cgpa !== null && st.cgpa !== undefined) ? Number(st.cgpa).toFixed(2) : '-';
+      const passCount = subs.filter((s) => Number(s.marks) >= 35).length;
+      const failCount = subs.filter((s) => Number(s.marks) < 35).length;
+
+      body.innerHTML = `
+        <div class="space-y-3.5 text-slate-200">
+          <div class="subpanel rounded-lg p-3.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm font-bold text-white">${st.full_name}</div>
+              <button type="button" onclick="window.print()" class="no-print text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Print Card</button>
+            </div>
+            <div class="font-mono text-[11px] text-slate-400">Roll No: <span class="text-sky-400 font-semibold">${st.roll_no}</span></div>
+            <div class="font-mono text-[11px] text-slate-400">Year Folder: <span class="text-slate-200">${st.batch_code}</span></div>
+            <div class="font-mono text-[11px] text-slate-400">Branch & Section: <span class="text-slate-200">${st.branch_code} / Sec ${st.section_name}</span></div>
+            <div class="font-mono text-[11px] text-slate-400 pt-1.5 border-t border-slate-800 flex flex-wrap gap-x-3 gap-y-1">
+              <span>CGPA: <b class="text-emerald-400">${cgpaDisp}</b></span>
+              <span>Grade: <b class="text-white">${st.overall_grade || '-'}</b></span>
+              <span>Pass: <b class="text-emerald-400">${passCount}</b></span>
+              <span>Backlog: <b class="text-rose-400">${failCount}</b></span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-slate-400">Evaluated Subjects (${subs.length})</div>
+            ${subs.length
+              ? subs.map((s) => {
+                  const isBacklog = Number(s.marks) < 35;
+                  return `
+                    <div class="subpanel rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                      <div>
+                        <div class="text-xs font-semibold text-white">${s.subject_name}</div>
+                        <div class="text-[11px] font-mono text-slate-400">${s.semester} Sem • ${s.credits} Credits</div>
+                      </div>
+                      <div class="text-right font-mono text-xs">
+                        <span class="text-white font-bold">${s.marks}/100</span>
+                        <span class="${isBacklog ? 'text-rose-400' : 'text-emerald-400'} font-semibold ml-1.5">${s.grade || marksToGradeLabel(s.marks)}</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')
+              : '<div class="subpanel rounded-lg p-3 text-slate-400">No subjects added for this student yet.</div>'}
+          </div>
+
+          <form id="quickMarkForm" data-sid="${st.id}" class="no-print subpanel rounded-lg p-3.5 space-y-2.5">
+            <div class="text-[11px] font-mono uppercase tracking-wider text-sky-400">Quick Subject Marks Entry</div>
+            <input name="subject_name" required placeholder="Subject Name (e.g. Cloud Computing)" class="w-full field rounded px-2.5 py-1.5 text-xs" />
+            <div class="grid grid-cols-3 gap-2">
+              <input name="semester" required placeholder="Sem (e.g. 7th)" class="field rounded px-2.5 py-1.5 text-xs font-mono" />
+              <input name="credits" type="number" step="0.5" min="0.5" max="10" value="4" required class="field rounded px-2.5 py-1.5 text-xs font-mono" />
+              <input name="marks" type="number" min="0" max="100" placeholder="Marks" required class="field rounded px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <button class="w-full py-1.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">Save Subject Marks</button>
+          </form>
+        </div>
+      `;
+
+      const qForm = document.getElementById('quickMarkForm');
+      if (qForm) {
+        qForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const sid = qForm.getAttribute('data-sid');
+          const fd = Object.fromEntries(new FormData(qForm).entries());
+          fd.credits = Number(fd.credits);
+          fd.marks = Number(fd.marks);
+          try {
+            const res = await callEndpoint('/api/students/' + encodeURIComponent(sid) + '/subjects', {
+              method: 'POST',
+              body: JSON.stringify(fd)
+            }, true);
+            if (res.data) {
+              studentsList = res.data.students || studentsList;
+              batchesList = res.data.batches || batchesList;
+            } else {
+              await loadDashboard();
+            }
+            selectedStudentId = Number(sid);
+            renderDashboard();
+            showBanner('Subject marks saved for ' + st.roll_no + '.');
+          } catch (err) {
+            showBanner(err.message, true);
+          }
+        });
+      }
+    }
+
+    function openStudentProfile(id) {
+      if (!getToken()) return;
+      selectedStudentId = id;
+      const found = studentsList.find((s) => String(s.id) === String(id)) || null;
+      renderProfile(found);
+      renderDashboard();
+    }
+
+    function selectYearFolder(yr) {
+      if (!getToken()) return;
+      selectedYear = yr;
+      selectedStudentId = null;
+      renderDashboard();
+    }
+
+    async function deleteFolder(code, ev) {
+      if (ev) ev.stopPropagation();
+      if (!getToken()) return;
+      if (!confirm("Delete folder '" + code + "' and its student records?")) return;
+      try {
+        const res = await callEndpoint('/api/batches/' + encodeURIComponent(code), { method: 'DELETE' }, true);
+        studentsList = res.data.students || [];
+        batchesList = res.data.batches || [];
+        selectedStudentId = null;
+        renderDashboard();
+        showBanner("Folder '" + code + "' deleted.");
+      } catch (err) {
+        showBanner(err.message, true);
+      }
+    }
+
+    function renderBranchStrip() {
+      const branchMap = new Map();
+      let gradedCount = 0;
+      let distinctionCount = 0;
+      let backlogStudents = 0;
+
+      for (const s of studentsList) {
+        const br = s.branch_code || 'GEN';
+        branchMap.set(br, (branchMap.get(br) || 0) + 1);
+        if (s.cgpa !== null && s.cgpa !== undefined) {
+          gradedCount += 1;
+          if (Number(s.cgpa) >= 8.5) distinctionCount += 1;
+        }
+        if ((s.subjects || []).some((sub) => Number(sub.marks) < 35)) {
+          backlogStudents += 1;
+        }
+      }
+
+      document.getElementById('standingSummary').textContent = 'Graded: ' + gradedCount + ' / ' + studentsList.length;
+      const chipsEl = document.getElementById('branchChips');
+      if (!branchMap.size) {
+        chipsEl.innerHTML = '<span class="text-slate-500">No branch data available yet.</span>';
+      } else {
+        chipsEl.innerHTML = Array.from(branchMap.entries()).map(([br, cnt]) =>
+          '<span class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-200"><b class="text-sky-400">' + br + '</b>: ' + cnt + '</span>'
+        ).join('');
+      }
+
+      document.getElementById('standingBars').innerHTML = `
+        <div class="subpanel rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-slate-400">Distinction (≥8.5)</span>
+          <span class="text-emerald-400 font-bold">${distinctionCount}</span>
+        </div>
+        <div class="subpanel rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-slate-400">Graded Profiles</span>
+          <span class="text-sky-400 font-bold">${gradedCount}</span>
+        </div>
+        <div class="subpanel rounded-lg px-3 py-2 flex items-center justify-between">
+          <span class="text-slate-400">Backlog Alerts</span>
+          <span class="text-rose-400 font-bold">${backlogStudents}</span>
+        </div>
+      `;
+    }    function syncStudentsCacheForAnalyzer() {
+      try {
+        const normalized = (studentsList || []).map((s) => ({
+          id: s.id,
+          roll_no: s.roll_no || '',
+          full_name: s.full_name || '',
+          batch_code: s.batch_code || '',
+          branch_code: s.branch_code || '',
+          section_name: s.section_name || '',
+          cgpa: (s.cgpa !== null && s.cgpa !== undefined && s.cgpa !== '') ? Number(s.cgpa) : null,
+          overall_grade: s.overall_grade || '',
+          subjects: Array.isArray(s.subjects) ? s.subjects : []
+        }));
+        localStorage.setItem('sgm_students_cache_v1', JSON.stringify(normalized));
+      } catch {}
+    }
+
+    function ensureAutoYearFolders() {
+      const existing = new Set((batchesList || []).map((b) => String(b.batch_code || '').trim()).filter(Boolean));
+      for (const s of (studentsList || [])) {
+        const yr = String(s.batch_code || '').trim();
+        if (yr && !existing.has(yr)) {
+          existing.add(yr);
+          batchesList.push({ batch_code: yr });
+        }
+      }
+    }
+
+
+
+    function renderDashboard() {
+      ensureAutoYearFolders();
+      syncStudentsCacheForAnalyzer();
+      if (!getToken()) return;
+      const q = document.getElementById('searchBox').value.trim().toLowerCase();
+      const sortMode = document.getElementById('sortFilter').value;
+      const byYear = new Map();
+      for (const b of batchesList) {
+        if (!byYear.has(b.batch_code)) byYear.set(b.batch_code, []);
+      }
+      for (const s of studentsList) {
+        if (!byYear.has(s.batch_code)) byYear.set(s.batch_code, []);
+        byYear.get(s.batch_code).push(s);
+      }
+
+      const years = Array.from(byYear.keys()).sort();
+      if (!selectedYear && years.length) selectedYear = years[0];
+      if (selectedYear && !byYear.has(selectedYear)) selectedYear = years[0] || '';
+
+      document.getElementById('activeFolderChip').textContent = 'Folder: ' + (selectedYear || 'None');
+
+      const sheets = new Set(studentsList.map((s) => s.branch_code + ' / Sec ' + s.section_name));
+      const graded = studentsList.filter((s) => s.cgpa !== null && s.cgpa !== undefined);
+
+      document.getElementById('statYears').textContent = String(years.length);
+      document.getElementById('statStudents').textContent = String(studentsList.length);
+      document.getElementById('statSheets').textContent = String(sheets.size);
+      document.getElementById('statAvgCgpa').textContent = graded.length
+        ? (graded.reduce((a, b) => a + Number(b.cgpa), 0) / graded.length).toFixed(2)
+        : '0.00';
+
+      renderBranchStrip();
+
+      const grid = document.getElementById('yearFolderGrid');
+      if (!years.length) {
+        grid.innerHTML = '<div class="subpanel rounded-lg p-4 text-xs text-slate-400 col-span-full">No year folders found. Create a folder or enroll students.</div>';
+      } else {
+        grid.innerHTML = years.map((yr) => {
+          const count = (byYear.get(yr) || []).length;
+          const active = yr === selectedYear;
+          return `
+            <div onclick="selectYearFolder('${yr}')" class="cursor-pointer rounded-xl p-4 border transition ${active ? 'bg-sky-950/45 border-sky-500' : 'subpanel hover:border-slate-600'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-mono text-sky-400">YEAR FOLDER</span>
+                <button type="button" onclick="deleteFolder('${yr}', event)" class="text-[11px] font-mono text-rose-400 hover:text-rose-300">Delete</button>
+              </div>
+              <div class="text-base font-bold text-white font-mono mt-0.5">${yr}</div>
+              <div class="text-xs font-mono text-slate-300 mt-2">${count} Student(s)</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const yrStudents = selectedYear ? (byYear.get(selectedYear) || []) : studentsList;
+      const yrSheets = Array.from(new Set(yrStudents.map((s) => s.branch_code + ' / Sec ' + s.section_name))).sort();
+      const secSel = document.getElementById('sectionFilter');
+      const prevSec = secSel.value;
+      secSel.innerHTML = '<option value="">All Branch / Sections</option>' + yrSheets.map((sh) => `<option value="${sh}">${sh}</option>`).join('');
+      if (yrSheets.includes(prevSec)) secSel.value = prevSec;
+      const activeSec = secSel.value;
+
+      let filtered = yrStudents.filter((s) => {
+        const sh = s.branch_code + ' / Sec ' + s.section_name;
+        if (activeSec && sh !== activeSec) return false;
+        if (q && !s.roll_no.toLowerCase().includes(q) && !s.full_name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortMode === 'cgpa_desc') return (Number(b.cgpa) || 0) - (Number(a.cgpa) || 0);
+        if (sortMode === 'name_asc') return String(a.full_name || '').localeCompare(String(b.full_name || ''));
+        return String(a.roll_no || '').localeCompare(String(b.roll_no || ''));
+      });
+
+      document.getElementById('yearHeading').textContent = selectedYear ? ('Year Folder: ' + selectedYear) : 'All Students';
+      document.getElementById('yearCountLabel').textContent = filtered.length + ' student(s) in view';
+
+      const rowsEl = document.getElementById('studentRows');
+      if (!filtered.length) {
+        rowsEl.innerHTML = '<div class="subpanel rounded-lg p-4 text-xs text-slate-400">No students in this year folder for the selected filter.</div>';
+        renderProfile(null);
+        renderSimulator();
+        return;
+      }
+
+      rowsEl.innerHTML = filtered.map((st) => {
+        const isSelected = String(st.id) === String(selectedStudentId);
+        const cgpaDisp = (st.cgpa !== null && st.cgpa !== undefined) ? Number(st.cgpa).toFixed(2) : '-';
+        return `
+          <button type="button" onclick="openStudentProfile(${st.id})" class="w-full text-left rounded-xl p-3.5 border transition ${isSelected ? 'bg-sky-950/35 border-sky-500' : 'subpanel hover:border-slate-600'}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-xs text-sky-400 font-bold">${st.roll_no}</span>
+                <span class="text-sm font-semibold text-white ml-2">${st.full_name}</span>
+              </div>
+              <div class="text-xs font-mono text-slate-300">
+                ${st.branch_code} / Sec ${st.section_name} • CGPA <span class="text-emerald-400 font-bold">${cgpaDisp}</span>
+              </div>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400 mt-1">
+              ${(st.subjects || []).length} Subject(s) • Click to open full profile
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const activeStudent = filtered.find((s) => String(s.id) === String(selectedStudentId)) || filtered[0];
+      selectedStudentId = activeStudent.id;
+      renderProfile(activeStudent);
+      renderSimulator();
+    }
+
+    async function loadDashboard() {
+      if (!getToken()) return;
+      try {
+        const res = await callEndpoint('/api/state', {}, true);
+        const payload = (res && res.data) ? res.data : {};
+        studentsList = Array.isArray(payload.students) ? payload.students : [];
+        batchesList = Array.isArray(payload.batches) ? payload.batches : [];
+        if (typeof ensureAutoYearFolders === 'function') ensureAutoYearFolders();
+        if (typeof syncStudentsCacheForAnalyzer === 'function') syncStudentsCacheForAnalyzer();
+        renderDashboard();
+      } catch (err) {
+        showBanner('Could not load register data: ' + err.message, true);
+        studentsList = [];
+        batchesList = [];
+        if (typeof syncStudentsCacheForAnalyzer === 'function') syncStudentsCacheForAnalyzer();
+        renderDashboard();
+      }
+    }
+
+    function loadSamplePreview() {
+  batchesList = [{ batch_code: '2023-27' }, { batch_code: '2024-28' }];
+  studentsList = [
+    { id: 1, roll_no: '0905IT231049', full_name: 'Aarav Sharma', batch_code: '2023-27', branch_code: 'IT', section_name: 'A', cgpa: 8.92, overall_grade: 'A+', subjects: [{ subject_name: 'Cloud Computing', semester: '7th', credits: 4, marks: 90, grade: 'A+' }, { subject_name: 'Compiler Design', semester: '7th', credits: 4, marks: 84, grade: 'A' }] },
+    { id: 2, roll_no: '0905CS231018', full_name: 'Priya Verma', batch_code: '2023-27', branch_code: 'CSE', section_name: 'B', cgpa: 9.25, overall_grade: 'A+', subjects: [{ subject_name: 'Distributed Systems', semester: '7th', credits: 4, marks: 94, grade: 'A+' }] },
+    { id: 3, roll_no: '0905EC241012', full_name: 'Rohan Patel', batch_code: '2024-28', branch_code: 'ECE', section_name: 'A', cgpa: 7.40, overall_grade: 'B+', subjects: [{ subject_name: 'Signals & Systems', semester: '5th', credits: 4, marks: 32, grade: 'F' }] }
+  ];
+  selectedYear = '2023-27';
+  selectedStudentId = 1;
+  renderDashboard();
+  showBanner('Loaded sample preview dataset.');
+}
+
+function refreshDashboard() {
+      loadDashboard().then(() => showBanner('Dashboard synced with server.'));
+    }
+
+    document.getElementById('searchBox').addEventListener('input', renderDashboard);
+    document.getElementById('sectionFilter').addEventListener('change', renderDashboard);
+    document.getElementById('sortFilter').addEventListener('change', renderDashboard);
+
+    document.getElementById('simForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const subj = document.getElementById('simSubject').value.trim();
+      const cr = Number(document.getElementById('simCredits').value) || 3;
+      const mk = Math.min(100, Math.max(0, Number(document.getElementById('simMarks').value) || 0));
+      if (!subj) return;
+      simItems.push({ subject: subj, credits: cr, marks: mk });
+      document.getElementById('simSubject').value = '';
+      renderSimulator();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        const sb = document.getElementById('searchBox');
+        if (sb) sb.focus();
+      }
+    });
+
+    document.getElementById('createFolderInline').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const fd = Object.fromEntries(new FormData(e.target).entries());
+        const res = await callEndpoint('/api/batches', { method: 'POST', body: JSON.stringify(fd) }, true);
+        studentsList = res.data.students || [];
+        batchesList = res.data.batches || [];
+        selectedYear = fd.batch_code.trim();
+        e.target.reset();
+        renderDashboard();
+        showBanner("Folder '" + selectedYear + "' created.");
+      } catch (err) {
+        showBanner(err.message, true);
+      }
+    });
+
+    document.getElementById('loginCard').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await callEndpoint('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify(Object.fromEntries(new FormData(e.target).entries()))
+        });
+        setToken(res.token);
+        showBanner('Signed in as Admin.');
+      } catch (err) {
+        showBanner(err.message, true);
+      }
+    });
+
+    applyAccessView();
+  </script>
+</body>
+</html>
+
+
+
+
+
